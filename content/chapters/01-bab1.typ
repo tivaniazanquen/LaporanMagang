@@ -9,27 +9,51 @@
 
 == Latar Belakang
 
-[Uraikan latar belakang dan motivasi pelaksanaan magang. Dimulai dari kondisi umum
-bidang/topik, kemudian diarahkan ke permasalahan spesifik yang dihadapi
-instansi/perusahaan. Jelaskan mengapa masalah tersebut perlu diselesaikan.]
+Perkembangan teknologi informasi telah memberikan pengaruh yang signifikan terhadap berbagai sektor, salah satunya adalah sektor kesehatan. Pemanfaatan teknologi informasi dalam bidang kesehatan menjadi salah satu upaya untuk meningkatkan kualitas pelayanan, efisiensi operasional, serta kemudahan akses terhadap informasi. Rumah sakit sebagai institusi pelayanan kesehatan membutuhkan dukungan sistem informasi yang mampu mengelola berbagai proses operasional, mulai dari pengelolaan data pasien, pelayanan medis, hingga penyampaian informasi kepada pasien secara efektif dan terintegrasi.
+
+Dalam pelaksanaannya, proses pelayanan kesehatan melibatkan berbagai unit dan jenis informasi yang saling berkaitan. Pengelolaan informasi yang belum terintegrasi dapat menimbulkan kendala dalam pertukaran data, aksesibilitas informasi, serta koordinasi antarbagian. Oleh karena itu, pengembangan sistem informasi yang terintegrasi menjadi salah satu kebutuhan penting dalam mendukung transformasi digital di lingkungan rumah sakit. Sistem tersebut tidak hanya perlu menyediakan layanan bagi pengguna, tetapi juga mendukung pengelolaan data dan administrasi melalui mekanisme yang terstruktur.
+
+Hasta Khanza merupakan sistem informasi yang dikembangkan untuk mendukung digitalisasi pelayanan kesehatan melalui pemanfaatan teknologi berbasis web dan mobile serta integrasi dengan Sistem Informasi Manajemen Rumah Sakit (SIMRS) Khanza. Pengembangan sistem ini mencakup beberapa komponen, yaitu aplikasi mobile sebagai sarana akses layanan bagi pengguna, aplikasi web untuk mendukung pengelolaan dan administrasi sistem, serta backend sebagai penghubung antara antarmuka aplikasi dan basis data. Integrasi antarkomponen tersebut diperlukan agar pertukaran informasi dapat berlangsung secara konsisten dan mendukung berbagai kebutuhan pelayanan kesehatan.
+
+Berdasarkan kebutuhan tersebut, pengembangan Hasta Khanza memerlukan implementasi dan penyempurnaan fitur secara berkelanjutan, baik pada sisi frontend maupun backend. Pengembangan juga mencakup integrasi Application Programming Interface (API) dengan sistem informasi rumah sakit untuk mendukung pengelolaan dan pertukaran data. Beberapa fitur yang dikembangkan meliputi pengelolaan informasi pasien, riwayat pemeriksaan, notifikasi, konten informasi kesehatan, triase Instalasi Gawat Darurat (IGD), serta fitur administrasi dan pendukung operasional lainnya.
+
+Melalui kegiatan magang ini, dilakukan implementasi dan pengembangan berbagai fitur pada sistem informasi pelayanan kesehatan Hasta Khanza. Kegiatan tersebut melibatkan pengembangan antarmuka aplikasi menggunakan Flutter dan Laravel, pengembangan layanan backend menggunakan Laravel, serta integrasi data melalui REST API dengan SIMRS Khanza. Dengan demikian, kegiatan magang ini diharapkan dapat berkontribusi terhadap pengembangan sistem informasi pelayanan kesehatan yang lebih terintegrasi dan mendukung kebutuhan operasional rumah sakit.
 
 == Tujuan
 
 Tujuan magang ini adalah menyelesaikan kewajiban mata kuliah Magang
-(#data.kode-mk) sebesar #data.sks sks dan [tujuan spesifik terkait proyek/pekerjaan
-selama magang].
+(#data.kode-mk) sebesar #data.sks sks dan secara khusus, tujuan kegiatan magang ini adalah sebagai berikut:
++ Mengimplementasikan dan mengembangkan fitur-fitur pada sistem informasi pelayanan kesehatan Hasta Khanza sesuai dengan kebutuhan sistem.
++ Mengembangkan antarmuka aplikasi berbasis mobile dan web untuk mendukung kebutuhan pengguna dan administrasi sistem.
++ Mengembangkan dan mengintegrasikan layanan backend melalui REST API untuk mendukung komunikasi antarkomponen sistem.
++ Mengintegrasikan sistem dengan basis data SIMRS Khanza guna mendukung pertukaran dan pengelolaan data pelayanan kesehatan.
++ Menerapkan proses pengembangan perangkat lunak, mulai dari analisis kebutuhan, implementasi, integrasi, hingga pengujian fungsional.
 
 == Manfaat
 
-[Jelaskan manfaat yang diperoleh dari magang ini, baik bagi mahasiswa,
-instansi/perusahaan, maupun masyarakat umum.]
+Pelaksanaan kegiatan magang ini diharapkan dapat memberikan manfaat bagi beberapa pihak sebagai berikut.
+Bagi Mahasiswa:
++ Memperoleh pengalaman praktis dalam pengembangan sistem informasi, khususnya pada bidang pelayanan kesehatan.
++ Meningkatkan kemampuan teknis dalam pengembangan aplikasi berbasis mobile dan web, pengembangan backend, serta integrasi REST API.
++ Mengimplementasikan pengetahuan yang diperoleh selama perkuliahan ke dalam penyelesaian permasalahan di lingkungan kerja profesional.
++ Mengembangkan kemampuan bekerja dalam tim, berkomunikasi, mengelola tugas, dan beradaptasi dengan alur kerja pengembangan perangkat lunak.
+
+Bagi Instansi:
++ Mendukung pengembangan dan penyempurnaan fitur pada sistem informasi pelayanan kesehatan Hasta Khanza.
++ Membantu meningkatkan fungsionalitas sistem melalui implementasi fitur dan integrasi antarkomponen aplikasi.
++ Mendukung pengelolaan serta pertukaran data antara aplikasi Hasta Khanza dengan SIMRS Khanza.
+
+Bagi Masyarakat:
++ Mendukung tersedianya layanan informasi kesehatan yang dapat diakses secara digital.
++ Memberikan kemudahan dalam memperoleh informasi dan memanfaatkan layanan kesehatan yang disediakan melalui sistem.
++ Mendukung peningkatan kualitas pelayanan kesehatan melalui pemanfaatan teknologi informasi.
 
 == Rumusan Masalah
 
 Rumusan masalah dari magang ini adalah sebagai berikut:
 
-+ [Rumusan masalah 1 dalam bentuk pertanyaan?]
-+ [Rumusan masalah 2 dalam bentuk pertanyaan?]
++ Bagaimana proses implementasi dan pengembangan fitur-fitur pada sistem informasi pelayanan kesehatan Hasta Khanza untuk mendukung kebutuhan operasional rumah sakit?
++ Bagaimana penerapan integrasi antara aplikasi berbasis mobile, web, dan backend melalui REST API dengan Sistem Informasi Manajemen Rumah Sakit (SIMRS) Khanza?
 
 == Lokasi dan Waktu Magang
 
@@ -44,29 +68,54 @@ Metodologi dalam pembuatan laporan magang meliputi:
 
 === Perumusan Masalah
 
-[Uraikan proses identifikasi dan perumusan masalah selama magang, misalnya melalui
-diskusi dengan pembimbing lapangan, analisis kebutuhan, atau observasi langsung.]
+Tahap perumusan masalah dilakukan melalui identifikasi kebutuhan pengembangan sistem informasi pelayanan kesehatan Hasta Khanza. Proses ini diawali dengan mempelajari sistem yang telah berjalan, memahami fungsionalitas masing-masing komponen aplikasi, serta mengidentifikasi kebutuhan pengembangan fitur berdasarkan tugas yang diberikan selama pelaksanaan magang.
+
+Identifikasi kebutuhan dilakukan melalui diskusi dan koordinasi dengan pembimbing lapangan maupun anggota tim pengembang. Selain itu, dilakukan peninjauan terhadap implementasi sistem yang sudah tersedia untuk mengetahui bagian yang memerlukan pengembangan, perbaikan, maupun penyesuaian. Hasil dari tahap ini digunakan sebagai dasar dalam menentukan ruang lingkup pekerjaan dan kebutuhan fungsional dari fitur yang akan dikembangkan.
 
 === Studi Literatur
 
-[Sebutkan teknologi, _framework_, atau referensi yang dipelajari selama magang untuk
-menunjang penyelesaian masalah.]
+Tahap studi literatur dilakukan untuk memperoleh pemahaman mengenai teknologi dan perangkat yang digunakan dalam pengembangan sistem Hasta Khanza. Studi dilakukan melalui dokumentasi resmi, referensi teknis, serta sumber pembelajaran yang relevan dengan kebutuhan pengembangan.
+
+Beberapa teknologi yang dipelajari dan digunakan selama pelaksanaan magang meliputi:
+
++ *Flutter*, sebagai framework pengembangan aplikasi mobile.
++ *Laravel*, sebagai framework yang digunakan dalam pengembangan web management dan layanan backend.
++ *REST API*, sebagai mekanisme komunikasi dan pertukaran data antarkomponen sistem.
++ *MySQL*, sebagai sistem manajemen basis data untuk penyimpanan dan pengelolaan data.
++ *Tailwind CSS*, sebagai framework CSS untuk mendukung pengembangan antarmuka web.
++ *Git*, sebagai sistem version control untuk mengelola perubahan kode sumber dan mendukung kolaborasi tim pengembang.
+
+Studi literatur juga mencakup pemahaman mengenai struktur proyek, pola pengembangan aplikasi, pengelolaan basis data, serta mekanisme integrasi dengan Sistem Informasi Manajemen Rumah Sakit (SIMRS) Khanza.
 
 === Analisis dan Perancangan Sistem
 
-[Jelaskan proses analisis kebutuhan dan perancangan solusi/sistem yang dilakukan.]
+Tahap analisis dan perancangan sistem dilakukan berdasarkan kebutuhan fitur yang telah diidentifikasi sebelumnya. Analisis mencakup pemahaman alur proses bisnis, kebutuhan pengguna, struktur data, serta hubungan antara aplikasi mobile, web management, backend, dan basis data SIMRS Khanza.
+
+Perancangan dilakukan dengan mempertimbangkan fungsionalitas sistem yang sudah berjalan agar fitur baru dapat diintegrasikan tanpa mengganggu proses yang telah tersedia. Pada sisi frontend, perancangan mencakup struktur halaman, komponen antarmuka, serta alur interaksi pengguna. Sementara itu, pada sisi backend, perancangan mencakup kebutuhan endpoint API, mekanisme validasi, pengelolaan data, serta hubungan antara aplikasi dan basis data.
 
 === Implementasi Sistem
 
-[Uraikan proses implementasi/pengembangan sistem atau pekerjaan utama selama magang.]
+Tahap implementasi merupakan proses penerjemahan hasil analisis dan perancangan ke dalam bentuk kode program. Pengembangan dilakukan pada beberapa komponen Hasta Khanza, yaitu aplikasi mobile, web management, dan layanan backend.
+
+Implementasi aplikasi mobile dilakukan menggunakan Flutter dengan mengembangkan antarmuka dan fungsionalitas yang mendukung kebutuhan pengguna. Pengembangan web management dilakukan menggunakan Laravel untuk menyediakan fitur pengelolaan dan administrasi sistem. Sementara itu, pengembangan backend dilakukan menggunakan Laravel melalui implementasi REST API yang berfungsi sebagai penghubung antara aplikasi dengan basis data.
+
+Pekerjaan pengembangan mencakup implementasi berbagai fitur, seperti pengelolaan informasi pasien, riwayat pemeriksaan, notifikasi, konten blog, triase Instalasi Gawat Darurat (IGD), serta fitur pendukung pelayanan kesehatan lainnya. Selain itu, dilakukan integrasi dengan basis data SIMRS Khanza untuk mendukung kebutuhan pertukaran dan pengelolaan data.
+
+Selama proses implementasi, pengelolaan kode sumber dilakukan menggunakan Git untuk mendukung kolaborasi, pencatatan perubahan, serta pengelolaan branch dalam proses pengembangan sistem.
 
 === Pengujian dan Evaluasi
 
-[Jelaskan bagaimana pengujian dilakukan untuk memverifikasi hasil pekerjaan.]
+Tahap pengujian dan evaluasi dilakukan untuk memastikan bahwa fitur yang telah dikembangkan dapat berjalan sesuai dengan kebutuhan dan fungsionalitas yang telah ditentukan. Pengujian dilakukan terhadap fitur aplikasi, proses komunikasi antara frontend dan backend, serta integrasi data melalui REST API.
+
+Pengujian fungsional dilakukan dengan menjalankan berbagai skenario penggunaan untuk memverifikasi kesesuaian antara masukan, proses yang dilakukan sistem, dan keluaran yang dihasilkan. Selain itu, dilakukan pemeriksaan terhadap respons API, validasi data, serta kesesuaian informasi yang ditampilkan pada aplikasi dengan data yang diperoleh dari backend.
+
+Hasil pengujian kemudian dievaluasi untuk mengidentifikasi kesalahan atau ketidaksesuaian yang ditemukan. Apabila terdapat kendala, dilakukan perbaikan dan pengujian ulang hingga fitur dapat berjalan sesuai dengan kebutuhan yang ditetapkan.
 
 === Kesimpulan dan Saran
 
-[Uraikan proses penarikan kesimpulan dari keseluruhan hasil magang.]
+Tahap kesimpulan dan saran merupakan tahap akhir dalam pelaksanaan magang dan penyusunan laporan. Kesimpulan disusun berdasarkan keseluruhan proses pengembangan yang telah dilakukan, mulai dari identifikasi kebutuhan hingga implementasi dan pengujian sistem.
+
+Pada tahap ini, dilakukan peninjauan terhadap hasil pekerjaan untuk mengetahui sejauh mana tujuan magang telah tercapai serta kontribusi pengembangan terhadap sistem informasi pelayanan kesehatan Hasta Khanza. Selanjutnya, saran disusun berdasarkan hasil evaluasi dan kendala yang ditemukan selama pelaksanaan magang sebagai bahan pertimbangan untuk pengembangan dan penyempurnaan sistem pada masa mendatang.
 
 == Sistematika Laporan
 

@@ -7,13 +7,11 @@
 // ISI ABSTRAK — EDIT DI SINI
 // Ringkas: latar belakang, tujuan, metode, hasil, kesimpulan.
 #let isi-abstrak = [
-  [Isi abstrak laporan Magang ditulis di sini. Abstrak berisi ringkasan singkat
-  tentang latar belakang, tujuan, metode, hasil, dan kesimpulan. Panjang sekitar
-  150–250 kata.]
+  Perkembangan teknologi informasi dalam bidang kesehatan mendorong kebutuhan akan sistem informasi yang mampu mendukung proses pelayanan kesehatan secara terintegrasi dan efisien. Hasta Khanza merupakan aplikasi yang dikembangkan untuk mendukung digitalisasi layanan rumah sakit melalui integrasi dengan Sistem Informasi Manajemen Rumah Sakit (SIMRS) Khanza. Kegiatan magang ini bertujuan untuk mengimplementasikan dan mengembangkan fitur-fitur sistem informasi pelayanan kesehatan pada Hasta Khanza guna meningkatkan kemudahan akses informasi dan mendukung proses operasional pelayanan rumah sakit. Metode pelaksanaan meliputi analisis kebutuhan, perancangan, implementasi, integrasi sistem, serta pengujian fungsional terhadap fitur yang dikembangkan. Pengembangan dilakukan pada sisi frontend menggunakan Flutter dan sisi backend menggunakan Laravel dengan memanfaatkan REST API sebagai mekanisme komunikasi antarsistem. Selain itu, dilakukan integrasi dengan basis data SIMRS Khanza untuk mendukung pertukaran data pelayanan kesehatan. Hasil kegiatan magang berupa pengembangan dan implementasi berbagai fitur, meliputi pengelolaan informasi pasien, riwayat pemeriksaan, notifikasi, konten blog, triase instalasi gawat darurat (IGD), serta fitur pendukung pelayanan kesehatan lainnya. Melalui kegiatan ini, dihasilkan pengembangan sistem yang memperluas fungsionalitas Hasta Khanza dan mendukung integrasi layanan digital dengan sistem informasi rumah sakit.
 ]
 
 // KATA KUNCI — EDIT DI SINI (3–5 kata, boleh pakai _miring_)
-#let kata-kunci = ([kata kunci 1], [kata kunci 2], [kata kunci 3])
+#let kata-kunci = ([Sistem Informasi Kesehatan], [Hasta Khanza], [Integrasi Sistem], [REST API], [Pengembangan Perangkat Lunak])
 
 // ============================================================
 // Tata letak — tidak perlu diedit

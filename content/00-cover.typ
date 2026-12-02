@@ -29,7 +29,7 @@
     #data.instansi.alamat \
     Periode: #data.periode.mulai – #data.periode.selesai
   ]
-  #v(1.0cm)
+  #v(0cm)
 
   // Penulis
   #text(size: 10pt, weight: "bold")[Oleh:]

@@ -9,7 +9,7 @@ kode-mk: "EF234722"
 sks: 6
 
 # Judul laporan — tulis HURUF BESAR di awal kata, tanpa titik di akhir
-judul: "JUDUL LAPORAN MAGANG"
+judul: "Implementasi dan Pengembangan Sistem Informasi Pelayanan Kesehatan Terintegrasi pada Hasta Khanza"
 
 mahasiswa1:
   nama: "Karla Vania Widjanarko"
@@ -45,13 +45,13 @@ pembimbing-lapangan:
 
 # Tempat pelaksanaan MAGANG
 instansi:
-  nama: "Nama Instansi/Perusahaan"
-  alamat: "Alamat Instansi/Perusahaan"
+  nama: "RS. BHAYANGKARA HASTA BRATA BATU"
+  alamat: "Jl. RA. Kartini No. 1 , Kecamatan Batu, Kota Batu, Jawa Timur, lndonesia"
 
 # Periode pelaksanaan — tampil: "Periode: <mulai> – <selesai>"
 periode:
-  mulai: "Tanggal Mulai"
-  selesai: "Tanggal Selesai"
+  mulai: "3 Agustus 2026"
+  selesai: "3 November 2026"
 
 institusi:
   departemen: "Departemen Teknik Informatika"
