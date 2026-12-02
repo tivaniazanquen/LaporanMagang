@@ -19,7 +19,14 @@
     #grid(
       columns: (1fr, 1fr),
       align: (center, center),
-      [#data.mahasiswa.nama], [#data.mahasiswa.nrp],
+      [
+        #data.mahasiswa1.nama \
+        #data.mahasiswa1.nrp
+      ],
+      [
+        #data.mahasiswa2.nama \
+        #data.mahasiswa2.nrp
+      ],
     )
   ]
 
@@ -37,9 +44,7 @@
     grid(
       columns: (0.7cm, 1fr, 3.3cm),
       align: (left, left, left),
-      [#(i + 1).],
-      [#orang.nama \ NIP. #orang.nip],
-      [(#jabatan)],
+      [#(i + 1).], [#orang.nama \ NIP. #orang.nip], [(#jabatan)],
     )
     v(1.4cm)
   }

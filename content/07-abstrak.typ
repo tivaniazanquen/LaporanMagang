@@ -33,8 +33,10 @@
 
   entry-fields(
     (
-      ([Nama Mahasiswa], [#data.mahasiswa.nama]),
-      ([NRP], [#data.mahasiswa.nrp]),
+      ([Nama Mahasiswa 1], [#data.mahasiswa1.nama]),
+      ([NRP 1], [#data.mahasiswa1.nrp]),
+      ([Nama Mahasiswa 2], [#data.mahasiswa2.nama]),
+      ([NRP 2], [#data.mahasiswa2.nrp]),
       ([Departemen], [#data.institusi.departemen]),
       ([Pembimbing Departemen], [#data.pembimbing-departemen.nama]),
       ([Pembimbing Lapangan], [#data.pembimbing-lapangan.nama]),

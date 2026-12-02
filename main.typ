@@ -15,7 +15,7 @@
 // Metadata dibaca dari data.yaml
 #let data = yaml("data.yaml")
 
-#set document(title: data.judul, author: data.mahasiswa.nama)
+#set document(title: data.judul, author: (data.mahasiswa1.nama, data.mahasiswa2.nama))
 
 #show: template
 

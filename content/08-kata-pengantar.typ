@@ -26,12 +26,26 @@
     [Kedua orang tua penulis.],
     [Bapak/Ibu #data.pembimbing-departemen.nama selaku dosen pembimbing departemen.],
     [Bapak/Ibu #data.pembimbing-lapangan.nama selaku pembimbing lapangan selama
-     magang berlangsung.],
+      magang berlangsung.],
     [Teman-teman penulis yang senantiasa memberikan semangat selama pelaksanaan Magang.],
   )
 
   v(0.8cm)
   align(right)[#data.institusi.kota, #data.tanggal-laporan]
   v(1.6cm)
-  align(right)[#data.mahasiswa.nama]
+
+  grid(
+    columns: (1fr, 1fr),
+    align: (center, center),
+    [
+      #data.mahasiswa1.nama \
+      #v(1.5cm)
+      #data.mahasiswa1.nrp
+    ],
+    [
+      #data.mahasiswa2.nama \
+      #v(1.5cm)
+      #data.mahasiswa2.nrp
+    ],
+  )
 }

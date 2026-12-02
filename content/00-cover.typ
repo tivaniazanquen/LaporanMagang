@@ -34,11 +34,16 @@
   // Penulis
   #text(size: 10pt, weight: "bold")[Oleh:]
   #v(0.35cm)
+
   #grid(
     columns: (5.2cm, auto),
-    text(size: 10pt)[#data.mahasiswa.nama],
-    text(size: 10pt)[#data.mahasiswa.nrp],
+    row-gutter: 0.2cm,
+    text(size: 10pt)[#data.mahasiswa1.nama],
+    text(size: 10pt)[#data.mahasiswa1.nrp],
+    text(size: 10pt)[#data.mahasiswa2.nama],
+    text(size: 10pt)[#data.mahasiswa2.nrp],
   )
+
   #v(0.4cm)
 
   // Pembimbing
