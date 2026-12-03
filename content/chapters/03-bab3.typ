@@ -51,6 +51,11 @@ _Polling_ (khususnya _HTTP Polling_) adalah teknik komunikasi klien-server di ma
 
 Pada proyek ini, mekanisme _polling_ diimplementasikan pada aplikasi desktop C\# untuk fitur _emergency code_. Aplikasi desktop secara periodik melakukan permintaan ke _endpoint_ REST API guna memantau apakah terdapat pemicuan kode darurat baru, sehingga peringatan darurat dapat segera ditampilkan kepada petugas jaga tanpa memerlukan konfigurasi koneksi soket yang kompleks pada jaringan lokal rumah sakit.
 
+== Firebase Cloud Messaging (FCM)
+_Firebase Cloud Messaging_ (FCM) adalah layanan pengiriman pesan lintas platform (_cross-platform messaging solution_) berbasis _cloud_ yang disediakan oleh Google untuk mengirimkan notifikasi dan pesan data secara gratis dan andal ke perangkat klien @fcm-docs. FCM bekerja dengan mengandalkan server perantara milik Google yang terhubung dengan layanan pengiriman bawaan sistem operasi (seperti _Google Play Services_ pada Android dan APNs pada iOS); ketika server aplikasi mengirimkan muatan pesan beserta token registrasi unik perangkat (_device token_), FCM akan meneruskannya langsung sebagai _push notification_ meskipun aplikasi klien sedang berjalan di latar belakang (_background_) maupun dalam keadaan tertutup.
+
+Dalam proyek Implementasi dan Pengembangan Sistem Informasi Pelayanan Kesehatan Terintegrasi pada Aplikasi Hasta Khanza RS Bhayangkara Hasta Brata Batu, FCM dimanfaatkan sebagai mekanisme pengiriman notifikasi darurat (_push notification_) ke aplikasi _mobile_ Flutter untuk fitur _emergency code_. Ketika petugas memicu kode darurat, _back-end_ Laravel mengirimkan permintaan ke API FCM sehingga peringatan darurat beserta detail lokasi dan jenis kode dapat langsung diterima secara _real-time_ di ponsel tenaga medis yang bertugas.
+
 == MySQL
 MySQL adalah sistem manajemen basis data relasional (_Relational Database Management System_ / RDBMS) bersifat _open-source_ yang menggunakan bahasa kueri terstruktur (SQL) @dubois-mysql. MySQL bekerja dengan menyimpan data dalam bentuk tabel-tabel yang saling berelasi, dilengkapi mekanisme pengindeksan, transaksi ACID, serta kontrol konkurensi untuk menjaga integritas dan kecepatan akses data.
 

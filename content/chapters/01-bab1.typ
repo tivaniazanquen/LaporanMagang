@@ -87,6 +87,7 @@ Beberapa teknologi yang dipelajari dan digunakan selama pelaksanaan magang melip
 + *Tailwind CSS*, sebagai _framework_ CSS berkonsep _utility-first_ untuk mendukung pengembangan antarmuka web.
 + *C\#*, sebagai bahasa pemrograman untuk membangun aplikasi _front-end_ desktop sederhana pada fitur _emergency code_.
 + *Polling*, sebagai mekanisme komunikasi berkala pada aplikasi desktop _emergency code_ untuk memantau pemicuan peringatan darurat secara real-time.
++ *Firebase Cloud Messaging (FCM)*, sebagai layanan _push notification_ berbasis _cloud_ untuk mengirimkan peringatan darurat (_emergency code_) secara _real-time_ ke aplikasi _mobile_ Flutter.
 + *MySQL*, sebagai sistem manajemen basis data relasional untuk mengakses data rumah sakit serta menyimpan konfigurasi RBAC dan notifikasi _emergency code_.
 + *HeidiSQL dan DBeaver*, sebagai perangkat lunak klien GUI untuk mengakses, mengamati struktur basis data eksisting rumah sakit, serta mengelola tabel integrasi aplikasi.
 + *Bruno*, sebagai klien API untuk membuat dokumentasi dan menguji _endpoint_ REST API sebelum diintegrasikan ke aplikasi _front-end_.

@@ -53,6 +53,11 @@
   set figure.caption(separator: [ ])
   show figure.where(kind: "kode"): set figure.caption(separator: [. ])
 
+  // Kode sumber panjang boleh terpotong antar halaman (baris kode tetap utuh,
+  // caption mengikuti fragmen terakhir). Tanpa aturan ini `figure` bersifat
+  // atomik sehingga blok kode panjang meluber keluar halaman.
+  show figure.where(kind: "kode"): set block(breakable: true)
+
   // Table styling
   show table: set text(size: 11pt)
   show table: set par(justify: true, first-line-indent: 0pt)
