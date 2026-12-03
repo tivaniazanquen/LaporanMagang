@@ -9,7 +9,7 @@ kode-mk: "EF234722"
 sks: 6
 
 # Judul laporan — tulis HURUF BESAR di awal kata, tanpa titik di akhir
-judul: "Implementasi dan Pengembangan Sistem Informasi Pelayanan Kesehatan Terintegrasi pada Hasta Khanza"
+judul: "Implementasi dan Pengembangan Sistem Informasi Pelayanan Kesehatan Terintegrasi pada Aplikasi Hasta Khanza Rumah Sakit Bhayangkara Hasta Brata Batu"
 
 mahasiswa1:
   nama: "Karla Vania Widjanarko"
@@ -24,23 +24,23 @@ mahasiswa1:
   semester: "7"
 
 mahasiswa2:
-  nama: "Jeri"
-  nrp: "NRP Mahasiswa"
+  nama: "Jasmine Firdhousy Muslich"
+  nrp: "5025231051"
   # Dipakai di halaman BIODATA PENULIS
-  tempat-lahir: "Kota"
-  tanggal-lahir: "Tanggal Lahir"
-  jenis-kelamin: "Laki-laki/Perempuan"
-  telepon: "Nomor Telepon"
-  email: "email@example.com"
-  angkatan: "Tahun Angkatan"
-  semester: "Semester saat Magang"
+  tempat-lahir: "Malang"
+  tanggal-lahir: "13 Agustus 2005"
+  jenis-kelamin: "Perempuan"
+  telepon: "088805578005"
+  email: "jasminefirdhausy2005@gmail.com"
+  angkatan: "2023"
+  semester: "7"
 
 pembimbing-departemen:
   nama: "Nama Pembimbing Departemen dan Gelar"
   nip: "XXXXXXXXXXXXXXX"
 
 pembimbing-lapangan:
-  nama: "Nama Pembimbing Lapangan dan Gelar"
+  nama: "Eko Ari Irawan, S.Kom."
   nip: "XXXXXXXXXXXXXXX"
 
 # Tempat pelaksanaan MAGANG

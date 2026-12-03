@@ -78,12 +78,19 @@ Tahap studi literatur dilakukan untuk memperoleh pemahaman mengenai teknologi da
 
 Beberapa teknologi yang dipelajari dan digunakan selama pelaksanaan magang meliputi:
 
-+ *Flutter*, sebagai framework pengembangan aplikasi mobile.
-+ *Laravel*, sebagai framework yang digunakan dalam pengembangan web management dan layanan backend.
++ *PHP*, sebagai bahasa pemrograman sisi server (_server-side_) utama untuk membangun logika bisnis dan layanan _back-end_.
++ *Laravel*, sebagai _framework_ PHP yang digunakan dalam pengembangan web manajemen dan layanan _back-end_.
 + *REST API*, sebagai mekanisme komunikasi dan pertukaran data antarkomponen sistem.
-+ *MySQL*, sebagai sistem manajemen basis data untuk penyimpanan dan pengelolaan data.
-+ *Tailwind CSS*, sebagai framework CSS untuk mendukung pengembangan antarmuka web.
-+ *Git*, sebagai sistem version control untuk mengelola perubahan kode sumber dan mendukung kolaborasi tim pengembang.
++ *Role-Based Access Control (RBAC)*, sebagai mekanisme pengaturan dan pembatasan hak akses berdasarkan peran pengguna (seperti dokter, petugas, perawat, pengguna biasa, admin, dan supervisor).
++ *Dart*, sebagai bahasa pemrograman inti dalam pengembangan logika dan pengelolaan _state_ aplikasi _mobile_.
++ *Flutter*, sebagai _framework_ pengembangan aplikasi _mobile_ lintas platform.
++ *Tailwind CSS*, sebagai _framework_ CSS berkonsep _utility-first_ untuk mendukung pengembangan antarmuka web.
++ *C\#*, sebagai bahasa pemrograman untuk membangun aplikasi _front-end_ desktop sederhana pada fitur _emergency code_.
++ *Polling*, sebagai mekanisme komunikasi berkala pada aplikasi desktop _emergency code_ untuk memantau pemicuan peringatan darurat secara real-time.
++ *MySQL*, sebagai sistem manajemen basis data relasional untuk mengakses data rumah sakit serta menyimpan konfigurasi RBAC dan notifikasi _emergency code_.
++ *HeidiSQL dan DBeaver*, sebagai perangkat lunak klien GUI untuk mengakses, mengamati struktur basis data eksisting rumah sakit, serta mengelola tabel integrasi aplikasi.
++ *Bruno*, sebagai klien API untuk membuat dokumentasi dan menguji _endpoint_ REST API sebelum diintegrasikan ke aplikasi _front-end_.
++ *Git*, sebagai sistem _version control_ untuk mengelola perubahan kode sumber dan mendukung kolaborasi tim pengembang.
 
 Studi literatur juga mencakup pemahaman mengenai struktur proyek, pola pengembangan aplikasi, pengelolaan basis data, serta mekanisme integrasi dengan Sistem Informasi Manajemen Rumah Sakit (SIMRS) Khanza.
 
