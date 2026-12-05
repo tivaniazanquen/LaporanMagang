@@ -55,6 +55,15 @@ Rumusan masalah dari magang ini adalah sebagai berikut:
 + Bagaimana proses implementasi dan pengembangan fitur-fitur pada sistem informasi pelayanan kesehatan Hasta Khanza untuk mendukung kebutuhan operasional rumah sakit?
 + Bagaimana penerapan integrasi antara aplikasi berbasis mobile, web, dan backend melalui REST API dengan Sistem Informasi Manajemen Rumah Sakit (SIMRS) Khanza?
 
+== Batasan Laporan
+
+Kegiatan magang pada pengembangan Hasta Khanza dikerjakan oleh tiga mahasiswa dalam satu tim, dengan pembagian fitur yang disepakati bersama pembimbing lapangan. Laporan magang disusun secara terpisah, yaitu satu laporan untuk dua mahasiswa, #data.mahasiswa1.nama dan #data.mahasiswa2.nama, serta satu laporan lain untuk satu mahasiswa. Oleh karena itu, batasan laporan ini adalah sebagai berikut.
+
++ Pembahasan pada laporan ini hanya mencakup fitur yang dikerjakan oleh kedua penulis, yaitu sebelas komponen yang diuraikan pada Bab IV dan Bab V.
++ Fitur yang dikerjakan oleh anggota tim lainnya, seperti kajian medis, pemberian resep obat, penanganan dan pembatalan status kode darurat, serta formulir laporan dan permintaan pada aplikasi _mobile_, tidak dibahas secara rinci. Fitur tersebut hanya disebutkan apabila berkaitan langsung dengan komponen yang dibahas, dan uraian lengkapnya terdapat pada laporan magang anggota tim tersebut.
++ Fitur yang sudah tersedia sebelum magang atau dikembangkan oleh pengembang utama Hasta Khanza, seperti pengiriman _push notification_ melalui Firebase Cloud Messaging, banner beranda, dan pengubahan profil, tidak termasuk dalam pembahasan.
++ Dengan pembagian tersebut, uraian aplikasi Hasta Khanza pada laporan ini tidak mencakup seluruh fitur yang ada. Gambaran sistem secara utuh diperoleh dengan membaca laporan ini bersama laporan magang anggota tim lainnya.
+
 == Lokasi dan Waktu Magang
 
 Magang dilaksanakan di #data.instansi.nama, berlokasi di
