@@ -89,4 +89,7 @@
 #include "content/09-daftar-pustaka.typ"
 #halaman-kosong()
 
+#include "content/chapters/08-lampiran.typ"
+#halaman-kosong()
+
 #biodata-penulis(data)

@@ -26,6 +26,9 @@
   it
 }
 
+// Judul tabel tidak boleh tertinggal sendirian di akhir halaman.
+#show figure.caption: it => block(sticky: true, it)
+
 = IMPLEMENTASI SISTEM
 
 Tahap implementasi merupakan penerjemahan hasil analisis dan perancangan pada Bab IV
@@ -262,17 +265,19 @@ Perawat memperoleh cakupan seluruh pasien, sedangkan dokter dibatasi pada regist
 dengan `kd_dokter` miliknya. Cakupan tidak pernah diambil dari parameter yang dikirim
 klien. Matriks izin komponen ini adalah sebagai berikut.
 
-#figure(
-  caption: [Matriks Izin Akses Komponen Pemeriksaan Pasien],
-  table(
-    columns: (1.4fr, 1.5fr, 1fr),
-    align: (left, left, left),
-    [*Operasi*], [*Izin*], [*Penerima*],
-    [Lihat daftar dan detail], [`read-doctor-patient`], [dokter, perawat],
-    [Lihat riwayat pemeriksaan], [`read-doctor-patient`], [dokter, perawat],
-    [Buat pemeriksaan], [`create-doctor-patient`], [dokter, perawat],
-  ),
-)
+#allow-table-break[
+  #figure(
+    caption: [Matriks Izin Akses Komponen Pemeriksaan Pasien],
+    table(
+      columns: (1.4fr, 1.5fr, 1fr),
+      align: (left, left, left),
+      table.header([*Operasi*], [*Izin*], [*Penerima*]),
+      [Lihat daftar dan detail], [`read-doctor-patient`], [dokter, perawat],
+      [Lihat riwayat pemeriksaan], [`read-doctor-patient`], [dokter, perawat],
+      [Buat pemeriksaan], [`create-doctor-patient`], [dokter, perawat],
+    ),
+  )
+]
 
 == Komponen Instalasi Gawat Darurat
 
@@ -291,6 +296,9 @@ identitas pasien, ringkasan kajian medis, ringkasan triase, dan ringkasan kajian
 keperawatan. Kode `401` dan `403` diperlakukan sama, yaitu penolakan akses, sedangkan
 kode lain dilaporkan sebagai kegagalan pemuatan beserta kode HTTP agar dapat
 ditelusuri. Pola ini dipakai pada seluruh metode layanan API.
+
+#gambar("../assets/brand/BAB-5/igd-detailpasien.png",
+  caption: [Daftar Pasien IGD dan Detail Pasien IGD], width: 90%)
 
 === Sub-komponen Triase IGD
 
@@ -319,6 +327,9 @@ _assessment_ sehingga labelnya tidak dapat disimpulkan otomatis. Pada formulir,
 pemilihan jenis mengubah daftar nilai `plan` yang sah sekaligus level skala yang boleh
 diisi, dan level milik jenis lain dikirim kosong.
 
+#gambar("../assets/brand/BAB-5/igd-triase-1.png",
+  caption: [Formulir Triase IGD beserta Pemilihan Jenis Triase], width: 95%)
+
 #kode-sumber(caption: [Penyusunan Payload Triase per Jenis], ```dart
 final levels = skalaLevelsForJenis(_jenis);
 
@@ -341,6 +352,9 @@ diisi nilai awal pada `prepareForValidation` agar kiriman parsial tidak memicu g
 basis data, sedangkan level skala milik jenis lain ditolak sebagai kesalahan validasi.
 Penyimpanan dilakukan dalam satu transaksi, dan hanya level milik jenis yang dikirim
 yang disinkronkan sehingga menyimpan satu jenis tidak menghapus jenis lainnya.
+
+#gambar("../assets/brand/BAB-5/igd-triase-2.png",
+  caption: [Pemeriksaan Skala Triase dan Waktu Pemeriksaan], width: 80%)
 
 #kode-sumber(caption: [Penyimpanan Triase dan Sinkronisasi Skala], ```php
 $this->db()->transaction(function () use (
@@ -393,6 +407,10 @@ Pada sisi server, kolom `rencana` bertipe teks NOT NULL sehingga isinya diambil 
 gabungan teks master rencana apabila petugas tidak mengetik rencana secara bebas, lalu
 tabel anak disinkronkan dengan pola hapus lalu sisip.
 
+#gambar("../assets/brand/BAB-5/igd-kajian-keperawatan-1.png",
+  caption: [Formulir Kajian Keperawatan IGD bagian Riwayat dan Pemeriksaan Fisik],
+  width: 95%)
+
 #kode-sumber(caption: [Pengisian Rencana dan Sinkronisasi Tabel Anak], ```php
 $row['rencana'] =
     (string) ($validated['rencana'] ?? '');
@@ -410,6 +428,10 @@ $this->db()->table(self::MAIN)->updateOrInsert(
 $this->syncChildren(self::MASALAH,
     'kode_masalah', $noRawat, $kodeMasalah);
 ```)
+
+#gambar("../assets/brand/BAB-5/igd-kajian-keperawatan-2.png",
+  caption: [Formulir Kajian Keperawatan IGD bagian Skala Nyeri dan Risiko Jatuh],
+  width: 95%)
 
 === Sub-komponen Kendali Akses (RBAC) Formulir Klinis IGD
 
@@ -445,19 +467,21 @@ nilai diisi melalui rantai cadangan berjenjang dan diverifikasi keberadaannya se
 dipakai, dengan kunci konfigurasi sebagai upaya terakhir. Matriks izin komponen ini
 adalah sebagai berikut.
 
-#figure(
-  caption: [Matriks Izin Akses Komponen IGD],
-  table(
-    columns: (1.5fr, 1.6fr, 1fr),
-    align: (left, left, left),
-    [*Operasi*], [*Penjaga*], [*Penerima*],
-    [Lihat daftar dan detail pasien], [`read-igd`], [pemegang izin],
-    [Baca kajian keperawatan], [`read-igd-keperawatan`], [dokter, perawat],
-    [Baca triase], [`read-igd-triase`], [dokter, perawat],
-    [Tulis kajian keperawatan], [`role:dokter,perawat`], [dokter, perawat],
-    [Tulis triase], [`role:dokter,perawat`], [dokter, perawat],
-  ),
-)
+#allow-table-break[
+  #figure(
+    caption: [Matriks Izin Akses Komponen IGD],
+    table(
+      columns: (1.5fr, 1.6fr, 1fr),
+      align: (left, left, left),
+      table.header([*Operasi*], [*Penjaga*], [*Penerima*]),
+      [Lihat daftar dan detail pasien], [`read-igd`], [pemegang izin],
+      [Baca kajian keperawatan], [`read-igd-keperawatan`], [dokter, perawat],
+      [Baca triase], [`read-igd-triase`], [dokter, perawat],
+      [Tulis kajian keperawatan], [`role:dokter,perawat`], [dokter, perawat],
+      [Tulis triase], [`role:dokter,perawat`], [dokter, perawat],
+    ),
+  )
+]
 
 == Komponen Tindakan Rawat Jalan
 
@@ -492,6 +516,9 @@ bool _canPetugas(AuthAccess access) =>
 Tab Dokter dan Petugas terbuka bagi salah satu peran karena mempertemukan keduanya:
 satu pihak login, pihak lain dipilih melalui pemilih di dalam formulir. Tab Riwayat
 tampil bagi pemegang izin baca mana pun, dan isinya difilter per jenis formulir.
+
+#gambar("../assets/brand/BAB-5/rawat-jalan.png",
+  caption: [Antarmuka Tindakan Rawat Jalan], width: 90%)
 
 === Sub-komponen Formulir Tindakan Berbasis Checklist
 
@@ -580,20 +607,22 @@ sedangkan operasi tulis menuntut izin yang persis sesuai jenis formulirnya. Oper
 hapus memakai izin `update` karena perubahan dan penghapusan sama-sama mengubah isi
 catatan tindakan. Rincian rute terdapat pada `routes/api.php`.
 
-#figure(
-  caption: [Matriks Izin Akses Komponen Tindakan Rawat Jalan],
-  table(
-    columns: (1.3fr, 1.7fr, 1fr),
-    align: (left, left, left),
-    [*Operasi*], [*Izin*], [*Penerima*],
-    [Baca master dan picker], [`read-tindakan-ralan-*`], [dokter, petugas],
-    [Formulir dokter], [`create-tindakan-ralan-dokter`], [dokter],
-    [Formulir petugas], [`create-tindakan-ralan-petugas`], [petugas],
-    [Formulir dokter dan petugas], [`create-tindakan-ralan-dokter-petugas`], [dokter, petugas],
-    [Riwayat per jenis], [`read-tindakan-ralan-{jenis}`], [pemegang izin],
-    [Ubah dan hapus], [`update-tindakan-ralan-{jenis}`], [pemegang izin],
-  ),
-)
+#allow-table-break[
+  #figure(
+    caption: [Matriks Izin Akses Komponen Tindakan Rawat Jalan],
+    table(
+      columns: (1.3fr, 1.7fr, 1fr),
+      align: (left, left, left),
+      table.header([*Operasi*], [*Izin*], [*Penerima*]),
+      [Baca master dan picker], [`read-tindakan-ralan-*`], [dokter, petugas],
+      [Formulir dokter], [`create-tindakan-ralan-dokter`], [dokter],
+      [Formulir petugas], [`create-tindakan-ralan-petugas`], [petugas],
+      [Formulir dokter dan petugas], [`create-tindakan-ralan-dokter-petugas`], [dokter, petugas],
+      [Riwayat per jenis], [`read-tindakan-ralan-{jenis}`], [pemegang izin],
+      [Ubah dan hapus], [`update-tindakan-ralan-{jenis}`], [pemegang izin],
+    ),
+  )
+]
 
 == Komponen Aplikasi Desktop Emergency Code
 
@@ -616,6 +645,9 @@ permintaan yang menggantung tidak menahan siklus _polling_ berikutnya. Setelah l
 berhasil, token Sanctum dipasang sebagai header `Authorization: Bearer` untuk seluruh
 permintaan, dan `UserId` hasil login disimpan sebagai pembanding pemilik kode darurat.
 Logika tersebut berada pada metode `ApiClient.Configure` dan `ApiClient.LoginAsync`.
+
+#gambar("../assets/brand/BAB-5/desktop-emergency-code-login.png",
+  caption: [Antarmuka Aplikasi Desktop Emergency Code], width: 100%)
 
 === Sub-komponen Penentuan Jenis Kode dan Penanda Simulasi
 
@@ -895,6 +927,9 @@ dengan `pushReplacement` sehingga tombol kembali tidak membawa pengguna ke halam
 Kegagalan login ditampilkan sebagai _snackbar_ berwarna merah, dan indikator pemuatan
 selalu dimatikan kembali pada blok `finally` agar tombol login dapat dipakai lagi.
 
+#gambar("../assets/brand/BAB-5/login.png",
+  caption: [Halaman Login Aplikasi _Mobile_], width: 45%)
+
 === Sub-komponen Registrasi Token Perangkat
 
 Penerima notifikasi ditentukan dari tabel `device_tokens`. Pada versi awal, baris token
@@ -937,6 +972,12 @@ tersebut diperbarui agar memuat relasi `roles`, sehingga peran pengguna dapat di
 tanpa permintaan tambahan. Tombol keluar menghapus token yang tersimpan sebelum kembali ke
 halaman login.
 
+#gambar("../assets/brand/BAB-5/dashboard.png",
+  caption: [Halaman Beranda Aplikasi _Mobile_ dan Kartu Menu Fitur], width: 45%)
+
+#gambar("../assets/brand/BAB-5/profil.png",
+  caption: [Halaman Profil Aplikasi _Mobile_], width: 90%)
+
 == Komponen Kode Darurat pada Aplikasi Mobile
 
 Komponen ini merupakan sisi aplikasi _mobile_ dan layanan API dari fitur kode darurat
@@ -954,6 +995,9 @@ Formulir pada `emergency_form_screen.dart` dibuka dari kartu kode darurat di ber
 dengan membawa jenis kode dan warnanya. Unit kejadian wajib diisi, baik dipilih dari
 daftar maupun diketik manual. Koordinat GPS diambil otomatis menggunakan Geolocator
 dengan memeriksa layanan lokasi dan izin secara bertahap.
+
+#gambar("../assets/brand/BAB-5/code-red.png",
+  caption: [Formulir Aktivasi Code RED dan Perekaman Voice Note], width: 95%)
 
 #kode-sumber(caption: [Pengambilan Koordinat GPS Secara Bertahap], ```dart
 if (!await Geolocator.isLocationServiceEnabled()) {
@@ -985,6 +1029,9 @@ juga memuat sakelar simulasi yang dikirim sebagai `is_simulation` dan disimpan p
 kolom baru tabel `panic_alerts`, sehingga latihan kode darurat dapat dibedakan dari
 kejadian sebenarnya pada banner maupun pada web manajemen. Pengiriman ditolak selama
 rekaman suara masih berjalan.
+
+#gambar("../assets/brand/BAB-5/code-blue.png",
+  caption: [Formulir Aktivasi Code BLUE dan Perekaman Voice Note], width: 95%)
 
 === Sub-komponen Perekaman Voice Note Lintas Platform
 
@@ -1220,6 +1267,9 @@ permintaan memicu pemuatan ulang agar tampilan kembali sinkron dengan server. Ga
 pemutaran rekaman, misalnya karena CORS atau format yang tidak didukung, diterjemahkan
 menjadi pesan yang dapat dipahami pengguna.
 
+#gambar("../assets/brand/BAB-5/notifikasi.png",
+  caption: [Halaman Notifikasi Aplikasi _Mobile_], width: 42%)
+
 == Komponen Blog
 
 Komponen Blog menyediakan artikel informasi kesehatan yang dikelola admin melalui web
@@ -1305,6 +1355,9 @@ pengiriman pada aplikasi _mobile_ dikembangkan oleh anggota tim lain, sehingga p
 pada bagian ini mencakup layanan API dan halaman pengelolaan pada web manajemen. Komponen
 ini terdiri atas dua sub-komponen, yaitu layanan API laporan dan permintaan serta
 pengelolaan laporan pada web manajemen.
+
+#gambar("../assets/brand/BAB-5/aduan-request-membuataduan.png",
+  caption: [Antarmuka Aduan dan Request Fitur pada Aplikasi _Mobile_], width: 100%)
 
 === Sub-komponen Layanan API Laporan dan Permintaan
 
@@ -1481,6 +1534,9 @@ cakupan dokter langsung berlaku tanpa _endpoint_ baru. Memilih pasien membuka la
 yang memuat identitas pasien di bagian atas dan tab tindakan di bawahnya. Selain itu,
 kartu pasien pada daftar pasien umum diberi tombol pintasan Tindakan Ranap yang hanya
 muncul untuk pasien berstatus rawat inap.
+
+#gambar("../assets/brand/BAB-5/rawat-inap.png",
+  caption: [Antarmuka Tindakan Rawat Inap], width: 90%)
 
 === Sub-komponen Tab Formulir dan Jam Rawat
 

@@ -177,6 +177,20 @@ valid atau pengguna yang tidak berwenang.
     menerima pesan penolakan pada bilah status.], [Berhasil],
 )
 
+#gambar("../assets/brand/BAB-6/desktop-uji-1.png",
+  caption: [Hasil Pengujian Login dan Penerimaan Kode Darurat pada Aplikasi Desktop],
+  width: 90%)
+
+#gambar("../assets/brand/BAB-6/desktop-uji-2.png",
+  caption: [Hasil Pengujian Popup Darurat dan Penanda Simulasi], width: 100%)
+
+#gambar("../assets/brand/BAB-6/desktop-uji-3.png",
+  caption: [Hasil Pengujian Penolakan Perubahan Status oleh Pengguna Tidak Berwenang],
+  width: 100%)
+
+#gambar("../assets/brand/BAB-6/desktop-uji-4.png",
+  caption: [Hasil Pengujian Alarm Kode Darurat pada Aplikasi Desktop], width: 90%)
+
 === Pengujian Komponen Autentikasi dan Halaman Pengguna
 
 #skenario([Skenario Pengujian Komponen Autentikasi dan Halaman Pengguna],
@@ -246,6 +260,12 @@ valid atau pengguna yang tidak berwenang.
     aplikasi _mobile_.], [Berhasil],
 )
 
+#gambar("../assets/brand/BAB-6/blog-1-adminmembuatblog.png",
+  caption: [Hasil Pengujian Pengelolaan Blog pada Web Manajemen], width: 100%)
+
+#gambar("../assets/brand/BAB-6/blog-2-usermelihatblog.png",
+  caption: [Hasil Pengujian Tampilan Blog pada Aplikasi _Mobile_], width: 95%)
+
 === Pengujian Komponen Laporan dan Permintaan
 
 #skenario([Skenario Pengujian Komponen Laporan dan Permintaan],
@@ -261,6 +281,9 @@ valid atau pengguna yang tidak berwenang.
   [5.], [Pengguna tanpa izin `update-report-request` mengubah status.], [Layanan API
     menolak dengan kode `403`.], [Berhasil],
 )
+
+#gambar("../assets/brand/BAB-6/uji-aduan-req.png",
+  caption: [Hasil Pengujian Aduan dan Request Fitur pada Aplikasi _Mobile_], width: 42%)
 
 === Pengujian Komponen Manajemen Hak Akses dan Pemetaan Akun Khanza
 
@@ -305,46 +328,50 @@ valid atau pengguna yang tidak berwenang.
 Seluruh 63 skenario pengujian pada sebelas komponen memberikan hasil sesuai dengan yang
 diharapkan. Rekapitulasi hasil pengujian per komponen ditunjukkan pada tabel berikut.
 
-#figure(
-  caption: [Rekapitulasi Hasil Pengujian per Komponen],
-  table(
-    columns: (0.8cm, 1fr, 2.2cm, 2.2cm),
-    align: (center, left, center, center),
-    table.header([*No*], [*Komponen*], [*Skenario*], [*Berhasil*]),
-    [1.], [Pemeriksaan Pasien], [6], [6],
-    [2.], [Instalasi Gawat Darurat], [6], [6],
-    [3.], [Tindakan Rawat Jalan], [6], [6],
-    [4.], [Aplikasi Desktop Emergency Code], [6], [6],
-    [5.], [Autentikasi dan Halaman Pengguna], [5], [5],
-    [6.], [Kode Darurat pada Aplikasi _Mobile_], [6], [6],
-    [7.], [Notifikasi Kustom dan Kotak Masuk], [6], [6],
-    [8.], [Blog], [5], [5],
-    [9.], [Laporan dan Permintaan], [5], [5],
-    [10.], [Manajemen Hak Akses dan Pemetaan Akun Khanza], [6], [6],
-    [11.], [Tindakan Rawat Inap], [6], [6],
-    table.cell(colspan: 2)[*Total*], [*63*], [*63*],
-  ),
-)
+#allow-table-break[
+  #figure(
+    caption: [Rekapitulasi Hasil Pengujian per Komponen],
+    table(
+      columns: (0.8cm, 1fr, 2.2cm, 2.2cm),
+      align: (center, left, center, center),
+      table.header([*No*], [*Komponen*], [*Skenario*], [*Berhasil*]),
+      [1.], [Pemeriksaan Pasien], [6], [6],
+      [2.], [Instalasi Gawat Darurat], [6], [6],
+      [3.], [Tindakan Rawat Jalan], [6], [6],
+      [4.], [Aplikasi Desktop Emergency Code], [6], [6],
+      [5.], [Autentikasi dan Halaman Pengguna], [5], [5],
+      [6.], [Kode Darurat pada Aplikasi _Mobile_], [6], [6],
+      [7.], [Notifikasi Kustom dan Kotak Masuk], [6], [6],
+      [8.], [Blog], [5], [5],
+      [9.], [Laporan dan Permintaan], [5], [5],
+      [10.], [Manajemen Hak Akses dan Pemetaan Akun Khanza], [6], [6],
+      [11.], [Tindakan Rawat Inap], [6], [6],
+      table.cell(colspan: 2)[*Total*], [*63*], [*63*],
+    ),
+  )
+]
 
 Berdasarkan hasil tersebut, ketercapaian setiap kriteria pengujian ditunjukkan pada tabel
 berikut.
 
-#figure(
-  caption: [Hasil Evaluasi Pengujian],
-  table(
-    columns: (1fr, 2.4cm),
-    align: (left, center + horizon),
-    table.header([*Kriteria Pengujian*], [*Hasil Pengujian*]),
-    [Setiap kebutuhan fungsional dapat dijalankan sesuai skenario.], [Terpenuhi],
-    [Menu, tab, dan operasi dibatasi sesuai izin atau peran, dan permintaan tanpa
-      kewenangan ditolak dengan kode `403`.], [Terpenuhi],
-    [Masukan yang tidak valid ditolak dengan pesan yang jelas.], [Terpenuhi],
-    [Data tersimpan pada tabel SIMRS Khanza dan tabel tambahan yang sesuai.],
-      [Terpenuhi],
-    [Kode darurat dan notifikasi diterima oleh pengguna yang dituju.], [Terpenuhi],
-    [Aplikasi _mobile_ berjalan pada Android dan Flutter Web.], [Terpenuhi],
-  ),
-)
+#allow-table-break[
+  #figure(
+    caption: [Hasil Evaluasi Pengujian],
+    table(
+      columns: (1fr, 2.4cm),
+      align: (left, center + horizon),
+      table.header([*Kriteria Pengujian*], [*Hasil Pengujian*]),
+      [Setiap kebutuhan fungsional dapat dijalankan sesuai skenario.], [Terpenuhi],
+      [Menu, tab, dan operasi dibatasi sesuai izin atau peran, dan permintaan tanpa
+        kewenangan ditolak dengan kode `403`.], [Terpenuhi],
+      [Masukan yang tidak valid ditolak dengan pesan yang jelas.], [Terpenuhi],
+      [Data tersimpan pada tabel SIMRS Khanza dan tabel tambahan yang sesuai.],
+        [Terpenuhi],
+      [Kode darurat dan notifikasi diterima oleh pengguna yang dituju.], [Terpenuhi],
+      [Aplikasi _mobile_ berjalan pada Android dan Flutter Web.], [Terpenuhi],
+    ),
+  )
+]
 
 Selama pengujian berlangsung, beberapa kesalahan sempat ditemukan dan diperbaiki
 sebelum skenario dinyatakan berhasil. Contohnya adalah penolakan seluruh permintaan
