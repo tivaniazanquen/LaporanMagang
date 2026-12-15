@@ -1,0 +1,44 @@
+// ERD Hasta Khanza - Laporan dan Permintaan
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 2 tabel (2 tabel fitur + 0 tabel konteks)
+// Ref     : 1 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : FK ke tabel di luar file ini tidak digambar.
+
+Table users {
+  id char(36) [pk, not null]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Akun seluruh pengguna aplikasi Hasta Khanza; PK UUID.'
+}
+
+Table report_requests {
+  id char(36) [pk, not null]
+  user_id char(36) [not null]
+  type varchar [not null, note: 'ENUM: pengaduan_bug, request_fitur, lainnya; bawaan lainnya']
+  title varchar(150) [not null]
+  description text [not null]
+  screenshot_path varchar(255)
+  unit_pelapor varchar(100) [not null]
+  unit_tujuan varchar(100) [not null]
+  status varchar [not null, note: 'ENUM: open, in_progress, resolved, closed; bawaan open']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Pengaduan bug, permintaan fitur, dan laporan lain dari petugas.'
+}
+
+// ---------------- Relasi ----------------
+
+Ref: report_requests.user_id > users.id
+
+TableGroup laporan_permintaan {
+  users
+  report_requests
+}

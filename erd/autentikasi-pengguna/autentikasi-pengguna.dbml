@@ -1,0 +1,62 @@
+// ERD Hasta Khanza - Autentikasi dan Halaman Pengguna
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 4 tabel (4 tabel fitur + 0 tabel konteks)
+// Ref     : 3 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : FK ke tabel di luar file ini tidak digambar.
+
+Table users {
+  id char(36) [pk, not null]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Akun seluruh pengguna aplikasi Hasta Khanza; PK UUID.'
+}
+
+Table roles {
+  id char(36) [pk, not null]
+  name varchar(255) [unique, not null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Master peran RBAC; name unik.'
+}
+
+Table role_user {
+  role_id char(36) [pk, not null]
+  user_id char(36) [pk, not null]
+
+  Note: 'Penghubung banyak-ke-banyak roles-users; PK komposit.'
+}
+
+Table device_tokens {
+  id bigint [pk, not null, note: 'Auto increment']
+  user_id char(36) [note: 'Kunci asing ke users.id; diberi indeks.']
+  device_id varchar(255) [unique, not null]
+  device_token text [not null]
+  device_type varchar(255) [note: 'android, ios, atau web']
+  device_name varchar(255)
+  is_active tinyint(1) [not null, note: 'Bawaan 1; diberi indeks.']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Token Firebase Cloud Messaging per perangkat; device_id unik.'
+}
+
+// ---------------- Relasi ----------------
+
+Ref: role_user.role_id > roles.id
+Ref: role_user.user_id > users.id
+Ref: device_tokens.user_id > users.id
+
+TableGroup autentikasi_pengguna {
+  users
+  roles
+  role_user
+  device_tokens
+}

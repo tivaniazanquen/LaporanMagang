@@ -1,0 +1,24 @@
+// ERD Hasta Khanza - Blog
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 1 tabel (1 tabel fitur + 0 tabel konteks)
+// Ref     : 0 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : FK ke tabel di luar file ini tidak digambar.
+
+Table blogs {
+  id char(36) [pk, not null]
+  title varchar(255) [not null]
+  slug varchar(255) [unique, not null]
+  thumbnail varchar(255)
+  content longtext [not null]
+  status varchar [not null, note: 'ENUM: draft, published; bawaan draft']
+  published_at timestamp
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Artikel informasi kesehatan.'
+}
+
+TableGroup blog {
+  blogs
+}

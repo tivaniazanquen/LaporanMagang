@@ -1,0 +1,316 @@
+// ERD Hasta Khanza - Resep & Obat
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 14 tabel (7 tabel fitur + 7 tabel konteks)
+// Ref     : 17 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : Fitur di luar ruang lingkup Bab 4 laporan magang (dikerjakan anggota tim lain), tetap disediakan sebagai DBML.
+
+Table resep_obat {
+  no_resep varchar(14) [pk, not null]
+  tgl_perawatan date
+  jam time [not null]
+  no_rawat varchar(17) [not null]
+  kd_dokter varchar(20) [not null]
+  tgl_peresepan date
+  jam_peresepan time
+  status varchar [note: 'ENUM: ralan, ranap']
+  tgl_penyerahan date [not null]
+  jam_penyerahan time [not null]
+
+  Note: 'Header resep; PK no_resep, FK ke reg_periksa dan dokter.'
+}
+
+Table resep_dokter {
+  no_resep varchar(14)
+  kode_brng varchar(50)
+  jml double
+  aturan_pakai varchar(150)
+
+  Note: 'Item obat non-racikan pada resep.'
+}
+
+Table resep_dokter_racikan {
+  no_resep varchar(14) [not null]
+  no_racik varchar(2) [not null]
+  nama_racik varchar(100) [not null]
+  kd_racik varchar(3) [not null]
+  jml_dr int [not null]
+  aturan_pakai varchar(150) [not null]
+  keterangan varchar(50) [not null]
+
+  indexes {
+    (no_resep, no_racik) [pk]
+  }
+
+  Note: 'Header racikan pada resep.'
+}
+
+Table resep_dokter_racikan_detail {
+  no_resep varchar(14) [not null]
+  no_racik varchar(2) [not null]
+  kode_brng varchar(50) [not null]
+  p1 double
+  p2 double
+  kandungan varchar(10)
+  jml double
+
+  indexes {
+    (no_resep, no_racik, kode_brng) [pk]
+  }
+
+  Note: 'Komposisi obat dalam racikan.'
+}
+
+Table detail_pemberian_obat {
+  tgl_perawatan date [not null]
+  jam time [not null]
+  no_rawat varchar(17) [not null]
+  kode_brng varchar(50) [not null]
+  h_beli double
+  biaya_obat double
+  jml double [not null]
+  embalase double
+  tuslah double
+  total double [not null]
+  status varchar [note: 'ENUM: Ralan, Ranap']
+  kd_bangsal char(5)
+  no_batch varchar(20) [not null]
+  no_faktur varchar(20) [not null]
+
+  indexes {
+    (tgl_perawatan, jam, no_rawat, kode_brng, no_batch, no_faktur) [pk]
+  }
+
+  Note: 'Obat yang diserahkan/diberikan per kunjungan.'
+}
+
+Table databarang {
+  kode_brng varchar(50) [pk, not null]
+  nama_brng varchar(80)
+  kode_satbesar char(4) [not null]
+  kode_sat char(4)
+  letak_barang varchar(100)
+  dasar double [not null]
+  h_beli double
+  ralan double
+  kelas1 double
+  kelas2 double
+  kelas3 double
+  utama double
+  vip double
+  vvip double
+  beliluar double
+  jualbebas double
+  karyawan double
+  stokminimal double
+  kdjns char(4)
+  isi double [not null]
+  kapasitas double [not null]
+  expire date
+  status varchar [not null, note: 'ENUM: 0, 1']
+  kode_industri char(5)
+  kode_kategori char(4)
+  kode_golongan char(4)
+
+  Note: 'Master barang/obat (kode_brng).'
+}
+
+Table metode_racik {
+  kd_racik varchar(3) [pk, not null]
+  nm_racik varchar(30) [not null]
+
+  Note: 'Master metode racik (kd_racik).'
+}
+
+// ---------------- Tabel konteks inti SIMRS Khanza ----------------
+
+Table reg_periksa {
+  no_reg varchar(8)
+  no_rawat varchar(17) [pk, not null]
+  tgl_registrasi date
+  jam_reg time
+  kd_dokter varchar(20)
+  no_rkm_medis varchar(15)
+  kd_poli char(5)
+  p_jawab varchar(100)
+  almt_pj varchar(200)
+  hubunganpj varchar(20)
+  biaya_reg double
+  stts varchar [note: 'ENUM: Belum, Sudah, Batal, Berkas Diterima, Dirujuk, Meninggal, Dirawat, Pulang Paksa, CekDiagnosa, CekResume']
+  stts_daftar varchar [not null, note: 'ENUM: -, Lama, Baru']
+  status_lanjut varchar [not null, note: 'ENUM: Ralan, Ranap']
+  kd_pj char(3) [not null]
+  umurdaftar int
+  sttsumur varchar [note: 'ENUM: Th, Bl, Hr']
+  status_bayar varchar [not null, note: 'ENUM: Sudah Bayar, Belum Bayar']
+  status_poli varchar [not null, note: 'ENUM: Lama, Baru']
+
+  Note: 'Registrasi/kunjungan pasien; PK no_rawat, induk seluruh data klinis per kunjungan.'
+}
+
+Table pasien {
+  no_rkm_medis varchar(15) [pk, not null]
+  nm_pasien varchar(100)
+  no_ktp varchar(20)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(15)
+  tgl_lahir date
+  nm_ibu varchar(40) [not null]
+  alamat varchar(200)
+  gol_darah varchar [note: 'ENUM: A, B, O, AB, -']
+  pekerjaan varchar(60)
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  agama varchar(12)
+  tgl_daftar date
+  no_tlp varchar(40)
+  umur varchar(30) [not null]
+  pnd varchar [not null, note: 'ENUM: TS, TK, SD, SMP, SMA, SLTA/SEDERAJAT, D1, D2, D3, D4, S1, S2, S3, -']
+  keluarga varchar [note: 'ENUM: AYAH, IBU, ISTRI, SUAMI, SAUDARA, ANAK, DIRI SENDIRI, LAIN-LAIN']
+  namakeluarga varchar(50) [not null]
+  kd_pj char(3) [not null]
+  no_peserta varchar(25)
+  kd_kel int [not null]
+  kd_kec int [not null]
+  kd_kab int [not null]
+  pekerjaanpj varchar(35) [not null]
+  alamatpj varchar(100) [not null]
+  kelurahanpj varchar(60) [not null]
+  kecamatanpj varchar(60) [not null]
+  kabupatenpj varchar(60) [not null]
+  perusahaan_pasien varchar(8) [not null]
+  suku_bangsa int [not null]
+  bahasa_pasien int [not null]
+  cacat_fisik int [not null]
+  email varchar(50) [not null]
+  nip varchar(30) [not null]
+  kd_prop int [not null]
+  propinsipj varchar(30) [not null]
+
+  Note: 'Master pasien; PK no_rkm_medis.'
+}
+
+Table dokter {
+  kd_dokter varchar(20) [pk, not null]
+  nm_dokter varchar(50)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(20)
+  tgl_lahir date
+  gol_drh varchar [note: 'ENUM: A, B, O, AB, -']
+  agama varchar(12)
+  almt_tgl varchar(60)
+  no_telp varchar(13)
+  email varchar(70) [not null]
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  kd_sps char(5)
+  alumni varchar(60)
+  no_ijn_praktek varchar(120)
+  status varchar [not null, note: 'ENUM: 0, 1']
+
+  Note: 'Master dokter; PK kd_dokter (FK ke pegawai.nik).'
+}
+
+Table petugas {
+  nip varchar(20) [pk, not null]
+  nama varchar(50)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(20)
+  tgl_lahir date
+  gol_darah varchar [note: 'ENUM: A, B, O, AB, -']
+  agama varchar(12)
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  alamat varchar(60)
+  kd_jbtn char(4)
+  no_telp varchar(13)
+  email varchar(70) [not null]
+  status varchar [note: 'ENUM: 0, 1']
+
+  Note: 'Registry petugas klinis/non-medis; PK nip (FK ke pegawai.nik).'
+}
+
+Table pegawai {
+  id int [pk, not null]
+  nik varchar(20) [unique, not null]
+  nama varchar(50) [not null]
+  jk varchar [not null, note: 'ENUM: Pria, Wanita']
+  jbtn varchar(25) [not null]
+  jnj_jabatan varchar(5) [not null]
+  kode_kelompok varchar(3) [not null]
+  kode_resiko varchar(3) [not null]
+  kode_emergency varchar(3) [not null]
+  departemen char(4) [not null]
+  bidang varchar(15) [not null]
+  stts_wp char(5) [not null]
+  stts_kerja char(3) [not null]
+  npwp varchar(15) [not null]
+  pendidikan varchar(80) [not null]
+  gapok double [not null]
+  tmp_lahir varchar(20) [not null]
+  tgl_lahir date [not null]
+  alamat varchar(60) [not null]
+  kota varchar(20) [not null]
+  mulai_kerja date [not null]
+  ms_kerja varchar [not null, note: 'ENUM: <1, PT, FT>1']
+  indexins char(4) [not null]
+  bpd varchar(50) [not null]
+  rekening varchar(25) [not null]
+  stts_aktif varchar [not null, note: 'ENUM: AKTIF, CUTI, KELUAR, TENAGA LUAR, NON AKTIF']
+  wajibmasuk tinyint [not null]
+  pengurang double [not null]
+  indek tinyint [not null]
+  mulai_kontrak date
+  cuti_diambil int [not null]
+  dankes double [not null]
+  photo varchar(500)
+  no_ktp varchar(20) [not null]
+
+  Note: 'Master kepegawaian; PK id, UNIQUE nik. Dipakai resolusi akun dan validasi FK triase.'
+}
+
+Table jabatan {
+  kd_jbtn char(4) [pk, not null]
+  nm_jbtn varchar(25)
+
+  Note: 'Lookup jabatan petugas (kd_jbtn -> petugas.kd_jbtn).'
+}
+
+Table penjab {
+  kd_pj char(3) [pk, not null]
+  png_jawab varchar(30) [not null]
+  nama_perusahaan varchar(60) [not null]
+  alamat_asuransi varchar(130) [not null]
+  no_telp varchar(40) [not null]
+  attn varchar(60) [not null]
+  status varchar [not null, note: 'ENUM: 0, 1']
+
+  Note: 'Master penjamin/pembayaran (kd_pj -> reg_periksa.kd_pj).'
+}
+
+// ---------------- Relasi ----------------
+
+Ref: reg_periksa.kd_dokter > dokter.kd_dokter
+Ref: reg_periksa.kd_pj > penjab.kd_pj
+Ref: reg_periksa.no_rkm_medis > pasien.no_rkm_medis
+Ref: pasien.kd_pj > penjab.kd_pj
+Ref: dokter.kd_dokter - pegawai.nik
+Ref: petugas.nip - pegawai.nik
+Ref: petugas.kd_jbtn > jabatan.kd_jbtn
+Ref: resep_obat.no_rawat > reg_periksa.no_rawat
+Ref: resep_obat.kd_dokter > dokter.kd_dokter
+Ref: resep_dokter.no_resep > resep_obat.no_resep
+Ref: resep_dokter.kode_brng > databarang.kode_brng
+Ref: resep_dokter_racikan.no_resep > resep_obat.no_resep
+Ref: resep_dokter_racikan.kd_racik > metode_racik.kd_racik
+Ref: resep_dokter_racikan_detail.no_resep > resep_obat.no_resep
+Ref: resep_dokter_racikan_detail.kode_brng > databarang.kode_brng
+Ref: detail_pemberian_obat.kode_brng > databarang.kode_brng
+Ref: detail_pemberian_obat.no_rawat > reg_periksa.no_rawat
+
+TableGroup resep_obat {
+  resep_obat
+  resep_dokter
+  resep_dokter_racikan
+  resep_dokter_racikan_detail
+  detail_pemberian_obat
+  databarang
+  metode_racik
+}

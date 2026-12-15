@@ -1,0 +1,74 @@
+// ERD Hasta Khanza - Kode Darurat (Desktop Emergency Code dan Mobile)
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 4 tabel (4 tabel fitur + 0 tabel konteks)
+// Ref     : 3 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : Relasi logis tanpa kunci asing: notifications.source_id -> panic_alerts.id (ditentukan oleh notifications.source_type).
+
+Table users {
+  id char(36) [pk, not null]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Akun seluruh pengguna aplikasi Hasta Khanza; PK UUID.'
+}
+
+Table panic_alerts {
+  id char(36) [pk, not null]
+  user_id char(36) [not null]
+  location varchar(255) [not null]
+  gps_coordinates varchar(255)
+  audio_path varchar(255)
+  code_type varchar(255) [not null, note: 'RED atau BLUE']
+  status varchar [not null, note: 'ENUM: AKTIF, NONAKTIF, DITANGANI, SELESAI, DIBATALKAN']
+  is_simulation tinyint(1)
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Kode darurat RED/BLUE dari aplikasi mobile maupun desktop; PK UUID.'
+}
+
+Table notification_logs {
+  id char(36) [pk, not null]
+  panic_alert_id char(36) [not null]
+  type varchar(255) [not null]
+  message text [not null]
+  status varchar(255) [not null, note: 'SENT atau FAILED; bawaan SENT']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Hasil pengiriman FCM untuk setiap panic alert.'
+}
+
+Table notifications {
+  id char(36) [pk, not null]
+  user_id char(36) [not null]
+  source_type varchar(30) [not null, note: 'code_red, code_blue, atau custom']
+  source_id char(36) [not null, note: 'ID baris pada panic_alerts atau custom_notifications; tanpa kunci asing.']
+  title varchar(255) [not null]
+  body text [not null]
+  data json
+  status varchar(10) [not null, note: 'ENUM: unread, read; bawaan unread']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Kotak masuk per pengguna; source_type menentukan tabel asal source_id.'
+}
+
+// ---------------- Relasi ----------------
+
+Ref: panic_alerts.user_id > users.id
+Ref: notification_logs.panic_alert_id > panic_alerts.id
+Ref: notifications.user_id > users.id
+
+TableGroup kode_darurat {
+  users
+  panic_alerts
+  notification_logs
+  notifications
+}

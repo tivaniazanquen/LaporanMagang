@@ -1,0 +1,368 @@
+// ERD Hasta Khanza - Triase IGD
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 22 tabel (15 tabel fitur + 7 tabel konteks)
+// Ref     : 28 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : FK ke tabel di luar file ini tidak digambar.
+
+Table data_triase_igd {
+  no_rawat varchar(17) [pk, not null]
+  tgl_kunjungan datetime [not null]
+  cara_masuk varchar [not null, note: 'ENUM: Jalan, Brankar, Kursi Roda, Digendong']
+  alat_transportasi varchar [not null, note: 'ENUM: -, AGD, Sendiri, Swasta']
+  alasan_kedatangan varchar [not null, note: 'ENUM: Datang Sendiri, Polisi, Rujukan, Bidan, Puskesmas, Rumah Sakit, Poliklinik, Faskes Lain, -']
+  keterangan_kedatangan varchar(100) [not null]
+  kode_kasus varchar(3) [not null]
+  tekanan_darah varchar(8) [not null]
+  nadi varchar(3) [not null]
+  pernapasan varchar(3) [not null]
+  suhu varchar(5) [not null]
+  saturasi_o2 varchar(3) [not null]
+  nyeri varchar(5) [not null]
+
+  Note: 'Induk triase IGD: kedatangan + tanda vital; PK no_rawat.'
+}
+
+Table data_triase_igdprimer {
+  no_rawat varchar(17) [pk, not null]
+  keluhan_utama varchar(400) [not null]
+  kebutuhan_khusus varchar [not null, note: 'ENUM: -, UPPA, Airborne, Dekontaminan']
+  catatan varchar(100) [not null]
+  plan varchar [not null, note: 'ENUM: Ruang Resusitasi, Ruang Kritis']
+  tanggaltriase datetime [not null]
+  nik varchar(20) [not null]
+
+  Note: 'Triase primer (Skala 1-2); PK no_rawat, FK ke data_triase_igd.'
+}
+
+Table data_triase_igdsekunder {
+  no_rawat varchar(17) [pk, not null]
+  anamnesa_singkat varchar(400) [not null]
+  catatan varchar(100) [not null]
+  plan varchar [not null, note: 'ENUM: Zona Kuning, Zona Hijau']
+  tanggaltriase datetime [not null]
+  nik varchar(20) [not null]
+
+  Note: 'Triase sekunder (Skala 3-5); PK no_rawat, FK ke data_triase_igd.'
+}
+
+Table data_triase_igddetail_skala1 {
+  no_rawat varchar(17) [not null]
+  kode_skala1 varchar(3) [not null]
+
+  indexes {
+    (no_rawat, kode_skala1) [pk]
+  }
+
+  Note: 'Checklist skala 1 yang dipilih (banyak baris per no_rawat).'
+}
+
+Table data_triase_igddetail_skala2 {
+  no_rawat varchar(17) [not null]
+  kode_skala2 varchar(3) [not null]
+
+  indexes {
+    (no_rawat, kode_skala2) [pk]
+  }
+
+  Note: 'Checklist skala 2 yang dipilih.'
+}
+
+Table data_triase_igddetail_skala3 {
+  no_rawat varchar(17) [not null]
+  kode_skala3 varchar(3) [not null]
+
+  indexes {
+    (no_rawat, kode_skala3) [pk]
+  }
+
+  Note: 'Checklist skala 3 yang dipilih.'
+}
+
+Table data_triase_igddetail_skala4 {
+  no_rawat varchar(17) [not null]
+  kode_skala4 varchar(3) [not null]
+
+  indexes {
+    (no_rawat, kode_skala4) [pk]
+  }
+
+  Note: 'Checklist skala 4 yang dipilih.'
+}
+
+Table data_triase_igddetail_skala5 {
+  no_rawat varchar(17) [not null]
+  kode_skala5 varchar(3) [not null]
+
+  indexes {
+    (no_rawat, kode_skala5) [pk]
+  }
+
+  Note: 'Checklist skala 5 yang dipilih.'
+}
+
+Table master_triase_macam_kasus {
+  kode_kasus varchar(3) [pk, not null]
+  macam_kasus varchar(150) [not null]
+
+  Note: 'Master macam kasus triase (kode_kasus).'
+}
+
+Table master_triase_pemeriksaan {
+  kode_pemeriksaan varchar(3) [pk, not null]
+  nama_pemeriksaan varchar(150)
+
+  Note: 'Master kelompok pemeriksaan triase (kode_pemeriksaan).'
+}
+
+Table master_triase_skala1 {
+  kode_pemeriksaan varchar(3) [not null]
+  kode_skala1 varchar(3) [pk, not null]
+  pengkajian_skala1 varchar(150) [not null]
+
+  Note: 'Master butir skala 1.'
+}
+
+Table master_triase_skala2 {
+  kode_pemeriksaan varchar(3) [not null]
+  kode_skala2 varchar(3) [pk, not null]
+  pengkajian_skala2 varchar(150) [not null]
+
+  Note: 'Master butir skala 2.'
+}
+
+Table master_triase_skala3 {
+  kode_pemeriksaan varchar(3) [not null]
+  kode_skala3 varchar(3) [pk, not null]
+  pengkajian_skala3 varchar(150) [not null]
+
+  Note: 'Master butir skala 3.'
+}
+
+Table master_triase_skala4 {
+  kode_pemeriksaan varchar(3) [not null]
+  kode_skala4 varchar(3) [pk, not null]
+  pengkajian_skala4 varchar(150) [not null]
+
+  Note: 'Master butir skala 4.'
+}
+
+Table master_triase_skala5 {
+  kode_pemeriksaan varchar(3) [not null]
+  kode_skala5 varchar(3) [pk, not null]
+  pengkajian_skala5 varchar(150) [not null]
+
+  Note: 'Master butir skala 5.'
+}
+
+// ---------------- Tabel konteks inti SIMRS Khanza ----------------
+
+Table reg_periksa {
+  no_reg varchar(8)
+  no_rawat varchar(17) [pk, not null]
+  tgl_registrasi date
+  jam_reg time
+  kd_dokter varchar(20)
+  no_rkm_medis varchar(15)
+  kd_poli char(5)
+  p_jawab varchar(100)
+  almt_pj varchar(200)
+  hubunganpj varchar(20)
+  biaya_reg double
+  stts varchar [note: 'ENUM: Belum, Sudah, Batal, Berkas Diterima, Dirujuk, Meninggal, Dirawat, Pulang Paksa, CekDiagnosa, CekResume']
+  stts_daftar varchar [not null, note: 'ENUM: -, Lama, Baru']
+  status_lanjut varchar [not null, note: 'ENUM: Ralan, Ranap']
+  kd_pj char(3) [not null]
+  umurdaftar int
+  sttsumur varchar [note: 'ENUM: Th, Bl, Hr']
+  status_bayar varchar [not null, note: 'ENUM: Sudah Bayar, Belum Bayar']
+  status_poli varchar [not null, note: 'ENUM: Lama, Baru']
+
+  Note: 'Registrasi/kunjungan pasien; PK no_rawat, induk seluruh data klinis per kunjungan.'
+}
+
+Table pasien {
+  no_rkm_medis varchar(15) [pk, not null]
+  nm_pasien varchar(100)
+  no_ktp varchar(20)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(15)
+  tgl_lahir date
+  nm_ibu varchar(40) [not null]
+  alamat varchar(200)
+  gol_darah varchar [note: 'ENUM: A, B, O, AB, -']
+  pekerjaan varchar(60)
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  agama varchar(12)
+  tgl_daftar date
+  no_tlp varchar(40)
+  umur varchar(30) [not null]
+  pnd varchar [not null, note: 'ENUM: TS, TK, SD, SMP, SMA, SLTA/SEDERAJAT, D1, D2, D3, D4, S1, S2, S3, -']
+  keluarga varchar [note: 'ENUM: AYAH, IBU, ISTRI, SUAMI, SAUDARA, ANAK, DIRI SENDIRI, LAIN-LAIN']
+  namakeluarga varchar(50) [not null]
+  kd_pj char(3) [not null]
+  no_peserta varchar(25)
+  kd_kel int [not null]
+  kd_kec int [not null]
+  kd_kab int [not null]
+  pekerjaanpj varchar(35) [not null]
+  alamatpj varchar(100) [not null]
+  kelurahanpj varchar(60) [not null]
+  kecamatanpj varchar(60) [not null]
+  kabupatenpj varchar(60) [not null]
+  perusahaan_pasien varchar(8) [not null]
+  suku_bangsa int [not null]
+  bahasa_pasien int [not null]
+  cacat_fisik int [not null]
+  email varchar(50) [not null]
+  nip varchar(30) [not null]
+  kd_prop int [not null]
+  propinsipj varchar(30) [not null]
+
+  Note: 'Master pasien; PK no_rkm_medis.'
+}
+
+Table dokter {
+  kd_dokter varchar(20) [pk, not null]
+  nm_dokter varchar(50)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(20)
+  tgl_lahir date
+  gol_drh varchar [note: 'ENUM: A, B, O, AB, -']
+  agama varchar(12)
+  almt_tgl varchar(60)
+  no_telp varchar(13)
+  email varchar(70) [not null]
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  kd_sps char(5)
+  alumni varchar(60)
+  no_ijn_praktek varchar(120)
+  status varchar [not null, note: 'ENUM: 0, 1']
+
+  Note: 'Master dokter; PK kd_dokter (FK ke pegawai.nik).'
+}
+
+Table petugas {
+  nip varchar(20) [pk, not null]
+  nama varchar(50)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(20)
+  tgl_lahir date
+  gol_darah varchar [note: 'ENUM: A, B, O, AB, -']
+  agama varchar(12)
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  alamat varchar(60)
+  kd_jbtn char(4)
+  no_telp varchar(13)
+  email varchar(70) [not null]
+  status varchar [note: 'ENUM: 0, 1']
+
+  Note: 'Registry petugas klinis/non-medis; PK nip (FK ke pegawai.nik).'
+}
+
+Table pegawai {
+  id int [pk, not null]
+  nik varchar(20) [unique, not null]
+  nama varchar(50) [not null]
+  jk varchar [not null, note: 'ENUM: Pria, Wanita']
+  jbtn varchar(25) [not null]
+  jnj_jabatan varchar(5) [not null]
+  kode_kelompok varchar(3) [not null]
+  kode_resiko varchar(3) [not null]
+  kode_emergency varchar(3) [not null]
+  departemen char(4) [not null]
+  bidang varchar(15) [not null]
+  stts_wp char(5) [not null]
+  stts_kerja char(3) [not null]
+  npwp varchar(15) [not null]
+  pendidikan varchar(80) [not null]
+  gapok double [not null]
+  tmp_lahir varchar(20) [not null]
+  tgl_lahir date [not null]
+  alamat varchar(60) [not null]
+  kota varchar(20) [not null]
+  mulai_kerja date [not null]
+  ms_kerja varchar [not null, note: 'ENUM: <1, PT, FT>1']
+  indexins char(4) [not null]
+  bpd varchar(50) [not null]
+  rekening varchar(25) [not null]
+  stts_aktif varchar [not null, note: 'ENUM: AKTIF, CUTI, KELUAR, TENAGA LUAR, NON AKTIF']
+  wajibmasuk tinyint [not null]
+  pengurang double [not null]
+  indek tinyint [not null]
+  mulai_kontrak date
+  cuti_diambil int [not null]
+  dankes double [not null]
+  photo varchar(500)
+  no_ktp varchar(20) [not null]
+
+  Note: 'Master kepegawaian; PK id, UNIQUE nik. Dipakai resolusi akun dan validasi FK triase.'
+}
+
+Table jabatan {
+  kd_jbtn char(4) [pk, not null]
+  nm_jbtn varchar(25)
+
+  Note: 'Lookup jabatan petugas (kd_jbtn -> petugas.kd_jbtn).'
+}
+
+Table penjab {
+  kd_pj char(3) [pk, not null]
+  png_jawab varchar(30) [not null]
+  nama_perusahaan varchar(60) [not null]
+  alamat_asuransi varchar(130) [not null]
+  no_telp varchar(40) [not null]
+  attn varchar(60) [not null]
+  status varchar [not null, note: 'ENUM: 0, 1']
+
+  Note: 'Master penjamin/pembayaran (kd_pj -> reg_periksa.kd_pj).'
+}
+
+// ---------------- Relasi ----------------
+
+Ref: reg_periksa.kd_dokter > dokter.kd_dokter
+Ref: reg_periksa.kd_pj > penjab.kd_pj
+Ref: reg_periksa.no_rkm_medis > pasien.no_rkm_medis
+Ref: pasien.kd_pj > penjab.kd_pj
+Ref: dokter.kd_dokter - pegawai.nik
+Ref: petugas.nip - pegawai.nik
+Ref: petugas.kd_jbtn > jabatan.kd_jbtn
+Ref: data_triase_igd.no_rawat - reg_periksa.no_rawat
+Ref: data_triase_igd.kode_kasus > master_triase_macam_kasus.kode_kasus
+Ref: data_triase_igdprimer.no_rawat - data_triase_igd.no_rawat
+Ref: data_triase_igdprimer.nik > pegawai.nik
+Ref: data_triase_igdsekunder.nik > pegawai.nik
+Ref: data_triase_igdsekunder.no_rawat - data_triase_igd.no_rawat
+Ref: data_triase_igddetail_skala1.kode_skala1 > master_triase_skala1.kode_skala1
+Ref: data_triase_igddetail_skala1.no_rawat > reg_periksa.no_rawat
+Ref: data_triase_igddetail_skala2.no_rawat > reg_periksa.no_rawat
+Ref: data_triase_igddetail_skala2.kode_skala2 > master_triase_skala2.kode_skala2
+Ref: data_triase_igddetail_skala3.no_rawat > reg_periksa.no_rawat
+Ref: data_triase_igddetail_skala3.kode_skala3 > master_triase_skala3.kode_skala3
+Ref: data_triase_igddetail_skala4.no_rawat > reg_periksa.no_rawat
+Ref: data_triase_igddetail_skala4.kode_skala4 > master_triase_skala4.kode_skala4
+Ref: data_triase_igddetail_skala5.no_rawat > reg_periksa.no_rawat
+Ref: data_triase_igddetail_skala5.kode_skala5 > master_triase_skala5.kode_skala5
+Ref: master_triase_skala1.kode_pemeriksaan > master_triase_pemeriksaan.kode_pemeriksaan
+Ref: master_triase_skala2.kode_pemeriksaan > master_triase_pemeriksaan.kode_pemeriksaan
+Ref: master_triase_skala3.kode_pemeriksaan > master_triase_pemeriksaan.kode_pemeriksaan
+Ref: master_triase_skala4.kode_pemeriksaan > master_triase_pemeriksaan.kode_pemeriksaan
+Ref: master_triase_skala5.kode_pemeriksaan > master_triase_pemeriksaan.kode_pemeriksaan
+
+TableGroup triase_igd {
+  data_triase_igd
+  data_triase_igdprimer
+  data_triase_igdsekunder
+  data_triase_igddetail_skala1
+  data_triase_igddetail_skala2
+  data_triase_igddetail_skala3
+  data_triase_igddetail_skala4
+  data_triase_igddetail_skala5
+  master_triase_macam_kasus
+  master_triase_pemeriksaan
+  master_triase_skala1
+  master_triase_skala2
+  master_triase_skala3
+  master_triase_skala4
+  master_triase_skala5
+}

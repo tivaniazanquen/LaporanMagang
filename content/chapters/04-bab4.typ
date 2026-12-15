@@ -5,6 +5,19 @@
 // ============================================================
 
 #import "../../template/lib.typ": *
+#import "erd/identitas-registrasi.typ": erd-identitas-registrasi
+#import "erd/pemeriksaan-pasien.typ": erd-pemeriksaan-pasien
+#import "erd/triase-igd.typ": erd-triase-igd
+#import "erd/kajian-keperawatan-igd.typ": erd-kajian-keperawatan-igd
+#import "erd/tindakan-rawat-jalan.typ": erd-tindakan-rawat-jalan
+#import "erd/desktop-emergency-code.typ": erd-desktop-emergency-code
+#import "erd/autentikasi-pengguna.typ": erd-autentikasi-pengguna
+#import "erd/kode-darurat-mobile.typ": erd-kode-darurat-mobile
+#import "erd/notifikasi-kustom.typ": erd-notifikasi-kustom
+#import "erd/blog.typ": erd-blog
+#import "erd/laporan-permintaan.typ": erd-laporan-permintaan
+#import "erd/manajemen-hak-akses.typ": erd-manajemen-hak-akses
+#import "erd/tindakan-rawat-inap.typ": erd-tindakan-rawat-inap
 
 // Tabel: teks rata kiri, dan nama kode boleh dipotong setelah "_", ".",
 // "-", atau "/" agar tidak keluar dari garis sel.
@@ -21,6 +34,14 @@
   )
   it
 }
+
+// Nama tabel/kolom di dalam teks juga boleh dipotong setelah "_", ".", "-",
+// atau "/" agar baris tidak merenggang karena satu pengenal panjang.
+#show raw.where(block: false): it => text(
+  font: "DejaVu Sans Mono",
+  size: 0.85em,
+  it.text.replace("_", "_\u{200B}").replace(".", ".\u{200B}").replace("-", "-\u{200B}").replace("/", "/\u{200B}"),
+)
 
 = ANALISIS DAN PERANCANGAN SISTEM
 
@@ -380,523 +401,193 @@ ditampilkan dalam satu kotak masuk. Tabel `akun_khanza` menyimpan pengenal Khanz
 setiap pengguna dalam bentuk terenkripsi AES, mengikuti cara SIMRS Khanza menyimpan
 pengenal pada tabel `user` miliknya.
 
-Rincian kolom setiap tabel diuraikan dalam dua kelompok. Kelompok pertama adalah tabel
-tambahan Hasta Khanza yang dibuat melalui _migration_ Laravel. Kelompok kedua adalah
-tabel SIMRS Khanza yang sudah ada, dan hanya kolom yang dibaca atau ditulis oleh Hasta
-Khanza yang dicantumkan. Tipe data ditulis sesuai tipe pada MySQL. Kolom `created_at`
-dan `updated_at` bertipe TIMESTAMP yang diisi otomatis oleh Laravel ditulis dalam satu
-baris.
+Relasi antartabel SIMRS Khanza mengikuti kunci asing yang sudah ada pada basis data
+rumah sakit, sedangkan tabel tambahan Hasta Khanza memakai kunci asing dengan aturan
+_cascade on delete_. Rancangan basis data setiap fitur ditunjukkan dalam bentuk ERD pada
+gambar-gambar berikut. Setiap kotak mewakili satu tabel: judul berlatar biru menandai
+tabel SIMRS Khanza dan judul berlatar hijau menandai tabel tambahan Hasta Khanza. Baris
+di dalam kotak memuat kolom kunci beserta penandanya, yaitu PK untuk kunci utama, FK
+untuk kunci asing, dan UQ untuk kolom unik. Garis penuh menyatakan kunci asing yang ada
+pada basis data, garis putus-putus menyatakan relasi logis tanpa kunci asing, dan angka
+1 atau N pada ujung garis menunjukkan kardinalitas relasi. Kolom lengkap setiap tabel
+tetap mengikuti skema basis data; kotak ERD hanya menampilkan kolom kunci dan kolom
+penting agar terbaca pada ukuran kertas A5. Seluruh ERD digambar langsung di dalam
+dokumen dari representasi DBML skema tabel.
 
-// Gaya isi tabel rancangan: huruf lebih kecil, rata kiri, dan nama kode
-// boleh dipotong setelah "_" atau "." agar tidak meluber dari sel.
-#let gaya-tabel(body) = {
-  show table: set text(size: 9pt)
-  show table: set par(justify: false)
-  show raw.where(block: false): it => text(
-    font: "DejaVu Sans Mono",
-    size: 8pt,
-    it.text.replace("_", "_\u{200B}").replace(".", ".\u{200B}"),
-  )
-  body
-}
-
-// Tabel rancangan: Kolom | Tipe Data | Keterangan.
-// pecah: true untuk tabel panjang yang boleh berlanjut ke halaman berikutnya.
-#let rancangan(judul, pecah: false, ..isi) = {
-  let fig = figure(
-    caption: judul,
-    gaya-tabel(table(
-      columns: (1.45fr, 1.25fr, 2fr),
-      align: (left, left, left),
-      table.header([*Kolom*], [*Tipe Data*], [*Keterangan*]),
-      ..isi,
-    )),
-  )
-  if pecah { allow-table-break(fig) } else { fig }
-}
-
-// Judul tabel tidak boleh tertinggal sendirian di akhir halaman.
+// Judul gambar tidak boleh tertinggal sendirian di akhir halaman.
 #show figure.caption: it => block(sticky: true, it)
 
-// Baris judul untuk tabel yang memuat beberapa tabel basis data.
-#let grup(nama) = table.cell(colspan: 3, fill: luma(235))[*Tabel #nama*]
+==== ERD Tabel Inti dan Registrasi
 
-#let waktu = ([`created_at`, `updated_at`], [TIMESTAMP], [Waktu pembuatan dan
-  pembaruan data.])
+Tabel inti SIMRS Khanza yang menjadi konteks bagi fitur klinis ditunjukkan pada gambar
+berikut. Satu pasien (`pasien`) dapat memiliki banyak kunjungan (`reg_periksa`) yang
+dibedakan oleh `no_rawat`. Setiap kunjungan menunjuk satu dokter (`dokter`), satu cara
+bayar (`penjab`), dan satu pasien. Tabel `dokter` maupun `petugas` masing-masing
+terhubung satu-ke-satu ke `pegawai` melalui `nik`, dan `petugas.kd_jbtn` mengacu ke
+`jabatan.kd_jbtn`. Kunci utama `dokter` dan `petugas` sekaligus berfungsi sebagai kunci
+asing ke `pegawai.nik`.
 
-==== Rancangan Tabel Tambahan Hasta Khanza
+#erd-identitas-registrasi()
 
-Tabel `users` menyimpan akun seluruh pengguna aplikasi _mobile_, web manajemen, dan
-_desktop_, dan menjadi induk bagi hampir semua tabel tambahan lainnya.
+==== ERD Fitur Pemeriksaan Pasien
 
-#rancangan([Rancangan Tabel `users`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`name`], [VARCHAR(255)], [Nama pengguna.],
-  [`email`], [VARCHAR(255)], [Email untuk login, bersifat unik.],
-  [`email_verified_at`], [TIMESTAMP NULL], [Waktu verifikasi email.],
-  [`password`], [VARCHAR(255)], [Kata sandi dalam bentuk _hash_.],
-  [`remember_token`], [VARCHAR(100) NULL], [Token sesi "ingat saya".],
-  ..waktu,
-)
+Pemeriksaan dicatat pada tabel `pemeriksaan_ralan` atau `pemeriksaan_ranap` sesuai nilai
+`reg_periksa.status_lanjut`. Kedua tabel pemeriksaan memakai kunci utama gabungan
+`(no_rawat, tgl_perawatan, jam_rawat)` sehingga satu kunjungan dapat memiliki banyak
+pemeriksaan. Kolom `nip` mengacu ke `pegawai.nik` sebagai pemeriksa. Kolom NOT NULL
+seperti `tensi`, `spo2`, `kesadaran`, `penilaian`, `rtl`, `instruksi`, dan `evaluasi`
+wajib diisi, sedangkan `lingkar_perut` hanya ada pada tabel rawat jalan.
 
-Tabel `roles` dan `permissions` menyimpan daftar peran dan izin. Kolom `category` pada
-tabel izin dipakai untuk mengelompokkan izin per modul pada halaman pengelolaan peran.
+#erd-pemeriksaan-pasien()
 
-#rancangan([Rancangan Tabel `roles`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`name`], [VARCHAR(255)], [Nama peran, misalnya `admin`, `dokter`, `perawat`, atau
-    `petugas`; bersifat unik.],
-  ..waktu,
-)
+==== ERD Fitur Instalasi Gawat Darurat
 
-#rancangan([Rancangan Tabel `permissions`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`name`], [VARCHAR(255)], [Nama izin dengan pola `aksi-sumber_daya`, misalnya
-    `read-igd`; bersifat unik.],
-  [`category`], [VARCHAR(255) NULL], [Kategori modul, misalnya `user`, `rbac`,
-    `code-red`, atau `blog`; diberi indeks.],
-  ..waktu,
-)
+Formulir IGD terdiri atas triase dan kajian keperawatan yang keduanya berinduk pada satu
+kunjungan (`reg_periksa.no_rawat`). ERD triase ditunjukkan pada gambar berikut, sedangkan
+ERD kajian keperawatan pada gambar setelahnya.
 
-Hubungan banyak-ke-banyak antara pengguna, peran, dan izin disimpan pada tiga tabel
-penghubung. Setiap tabel penghubung memakai kunci utama gabungan dari kedua kolomnya,
-sehingga satu pasangan tidak dapat tercatat dua kali.
+*Triase IGD.* Tabel `data_triase_igd` menyimpan data kedatangan dan tanda vital dengan
+kunci utama `no_rawat`, lalu `data_triase_igdprimer` untuk skala 1–2 dan
+`data_triase_igdsekunder` untuk skala 3–5 yang masing-masing berbagi kunci `no_rawat`.
+Butir yang dipilih dicatat pada lima tabel `data_triase_igddetail_skala1` sampai
+`data_triase_igddetail_skala5` dengan kunci utama gabungan `(no_rawat, kode_skalaN)`,
+mengacu ke master masing-masing melalui `master_triase_skala1` sampai
+`master_triase_skala5` dan `master_triase_pemeriksaan`. Kode kasus mengacu ke
+`master_triase_macam_kasus`. Petugas triase dicatat pada kolom `nik` yang mengacu ke
+`pegawai.nik`. Pada gambar, tabel detail skala digabung menjadi satu kotak karena
+susunannya sama untuk kelima skala.
 
-#rancangan([Rancangan Tabel Penghubung RBAC],
-  grup[`role_user`],
-  [`role_id`], [CHAR(36)], [Kunci asing ke `roles.id`.],
-  [`user_id`], [CHAR(36)], [Kunci asing ke `users.id`.],
-  grup[`permission_role`],
-  [`permission_id`], [CHAR(36)], [Kunci asing ke `permissions.id`.],
-  [`role_id`], [CHAR(36)], [Kunci asing ke `roles.id`.],
-  grup[`permission_user`],
-  [`permission_id`], [CHAR(36)], [Kunci asing ke `permissions.id`; izin langsung
-    tanpa melalui peran.],
-  [`user_id`], [CHAR(36)], [Kunci asing ke `users.id`.],
-)
+#erd-triase-igd()
 
-Tabel `device_tokens` menyimpan token Firebase Cloud Messaging setiap perangkat. Satu
-perangkat diidentifikasi oleh `device_id`, sehingga pembaruan token tidak menambah baris
-baru.
+*Kajian Keperawatan IGD.* Tabel `penilaian_awal_keperawatan_igd` menyimpan satu kajian
+per kunjungan dengan kunci utama `no_rawat`, mencatat sumber informasi, keluhan,
+pemeriksaan fisik per sistem tubuh, penilaian nyeri, dan risiko jatuh, sedangkan `nip`
+mengacu ke `petugas.nip` sebagai perawat pengkaji. Masalah keperawatan terpilih
+disimpan pada `penilaian_awal_keperawatan_igd_masalah` yang mengacu ke
+`master_masalah_keperawatan_igd`, dan rencana keperawatan terpilih pada
+`penilaian_awal_keperawatan_ralan_rencana_igd` yang mengacu ke
+`master_rencana_keperawatan_igd`; tabel master rencana juga mengacu ke master masalah
+melalui `kode_masalah`. Kedua tabel penghubung memakai kunci utama gabungan.
 
-#rancangan([Rancangan Tabel `device_tokens`],
-  [`id`], [BIGINT UNSIGNED], [Kunci utama, bertambah otomatis.],
-  [`user_id`], [CHAR(36) NULL], [Kunci asing ke `users.id`; diberi indeks.],
-  [`device_id`], [VARCHAR(255)], [Pengenal perangkat, bersifat unik.],
-  [`device_token`], [TEXT], [Token FCM terbaru milik perangkat.],
-  [`device_type`], [VARCHAR(255) NULL], [Jenis perangkat: `android`, `ios`, atau
-    `web`.],
-  [`device_name`], [VARCHAR(255) NULL], [Nama perangkat.],
-  [`is_active`], [TINYINT(1)], [Penanda token aktif, bawaan 1; diberi indeks.],
-  ..waktu,
-)
+#erd-kajian-keperawatan-igd()
 
-Tabel `panic_alerts` menyimpan setiap kode darurat yang dikirim dari aplikasi _mobile_
-maupun aplikasi _desktop_, sedangkan `notification_logs` mencatat hasil pengiriman
-notifikasinya.
+==== ERD Fitur Tindakan Rawat Jalan
 
-#rancangan([Rancangan Tabel `panic_alerts`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`user_id`], [CHAR(36)], [Kunci asing ke `users.id`, yaitu pengirim kode darurat.],
-  [`location`], [VARCHAR(255)], [Unit atau lokasi kejadian.],
-  [`gps_coordinates`], [VARCHAR(255) NULL], [Koordinat GPS pengirim.],
-  [`audio_path`], [VARCHAR(255) NULL], [Jalur berkas rekaman suara pada penyimpanan
-    server.],
-  [`code_type`], [VARCHAR(255)], [Jenis kode, yaitu `RED` atau `BLUE`.],
-  [`status`], [ENUM], [Status alert: `AKTIF`, `NONAKTIF`, `DITANGANI`, `SELESAI`, atau
-    `DIBATALKAN`; bawaan `AKTIF`.],
-  [`is_simulation`], [TINYINT(1) NULL], [Penanda latihan atau simulasi.],
-  ..waktu,
-)
+Catatan tindakan rawat jalan tersebar pada tiga tabel menurut pelaksananya, yaitu
+`rawat_jl_dr` untuk tindakan dokter, `rawat_jl_pr` untuk tindakan petugas, dan
+`rawat_jl_drpr` untuk tindakan dokter bersama petugas. Ketiganya memakai kunci utama
+gabungan yang memuat `no_rawat`, `kd_jenis_prw`, identitas pelaksana, dan waktu tindakan
+(`tgl_perawatan`, `jam_rawat`), lalu mengacu ke `reg_periksa`, `jns_perawatan`, `dokter`,
+serta `petugas`. Kolom biaya seperti `material`, `bhp`, `kso`, `menejemen`,
+`tarif_tindakandr`, dan `tarif_tindakanpr` disalin dari master `jns_perawatan` agar
+nilainya tidak berubah ketika tarif master diperbarui; `stts_bayar` mencatat status
+pembayaran. Relasi `jns_perawatan.kd_pj` dan `reg_periksa.kd_dokter` tidak digambar
+pada ERD ini karena sudah tampak pada ERD tabel inti.
 
-#rancangan([Rancangan Tabel `notification_logs`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`panic_alert_id`], [CHAR(36)], [Kunci asing ke `panic_alerts.id`.],
-  [`type`], [VARCHAR(255)], [Jenis kode darurat yang dikirim.],
-  [`message`], [TEXT], [Pengenal pesan FCM bila berhasil, atau pesan galat bila
-    gagal.],
-  [`status`], [VARCHAR(255)], [Hasil pengiriman: `SENT` atau `FAILED`.],
-  ..waktu,
-)
+#erd-tindakan-rawat-jalan()
 
-Tabel `custom_notifications` menyimpan riwayat notifikasi kustom yang dikirim admin,
-sedangkan `notifications` menyimpan isi kotak masuk setiap pengguna untuk kode darurat
-maupun notifikasi kustom.
+==== ERD Fitur Aplikasi Desktop Emergency Code
 
-#rancangan([Rancangan Tabel `custom_notifications`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`sender_id`], [CHAR(36)], [Kunci asing ke `users.id`, yaitu admin pengirim.],
-  [`title`], [VARCHAR(150)], [Judul notifikasi.],
-  [`body`], [TEXT], [Isi notifikasi.],
-  [`target_type`], [ENUM], [Jenis target: `user` atau `group`.],
-  [`target_value`], [VARCHAR(100)], [ID pengguna atau nama peran tujuan.],
-  [`status`], [ENUM], [Status pengiriman: `pending`, `sent`, atau `failed`.],
-  [`sent_count`], [INT UNSIGNED], [Jumlah perangkat yang berhasil menerima.],
-  [`error_message`], [TEXT NULL], [Pesan galat bila sebagian atau seluruh pengiriman
-    gagal.],
-  ..waktu,
-)
+Aplikasi _desktop_ membaca dan mengubah `panic_alerts` serta menerima daftar kode darurat
+melalui _polling_. Setiap kode darurat dimiliki satu pengguna (`users.id`), dan
+pengiriman notifikasinya dicatat pada `notification_logs` dengan kunci asing
+`panic_alert_id`. Penghapusan pengguna atau alert induk ikut menghapus baris turunannya
+(_cascade on delete_). Rincian kolom `panic_alerts` dan `notification_logs` diuraikan
+pada fitur kode darurat aplikasi _mobile_.
 
-#rancangan([Rancangan Tabel `notifications`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`user_id`], [CHAR(36)], [Kunci asing ke `users.id`, yaitu penerima.],
-  [`source_type`], [VARCHAR(30)], [Asal notifikasi: `code_red`, `code_blue`, atau
-    `custom`.],
-  [`source_id`], [CHAR(36)], [ID baris asal pada `panic_alerts` atau
-    `custom_notifications`.],
-  [`title`], [VARCHAR(255)], [Judul notifikasi.],
-  [`body`], [TEXT], [Isi notifikasi.],
-  [`data`], [JSON NULL], [Muatan khusus tiap jenis, misalnya status alert dan alamat
-    rekaman.],
-  [`status`], [VARCHAR(10)], [Status baca: `unread` atau `read`.],
-  ..waktu,
-)
+#erd-desktop-emergency-code()
 
-Tabel `blogs` menyimpan artikel informasi kesehatan, sedangkan `report_requests`
-menyimpan pengaduan _bug_, permintaan fitur, dan laporan lain dari petugas.
+==== ERD Fitur Autentikasi dan Halaman Pengguna
 
-#rancangan([Rancangan Tabel `blogs`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`title`], [VARCHAR(255)], [Judul artikel.],
-  [`slug`], [VARCHAR(255)], [Penanda URL yang dibentuk dari judul; bersifat unik.],
-  [`thumbnail`], [VARCHAR(255) NULL], [Alamat gambar sampul.],
-  [`content`], [LONGTEXT], [Isi artikel dalam format HTML.],
-  [`status`], [ENUM], [Status artikel: `draft` atau `published`; bawaan `draft`.],
-  [`published_at`], [TIMESTAMP NULL], [Waktu pertama kali artikel diterbitkan.],
-  ..waktu,
-)
+Akun pengguna disimpan pada `users` dengan kunci utama UUID (`id`) dan `email` unik.
+Peran pengguna dihubungkan melalui tabel `role_user` yang memakai kunci utama gabungan
+`(role_id, user_id)` mengacu ke `roles` dan `users`. Token Firebase Cloud Messaging
+setiap perangkat disimpan pada `device_tokens`; satu perangkat diidentifikasi oleh
+`device_id` yang unik sehingga pembaruan token tidak menambah baris baru. Kolom
+`user_id` bersifat opsional karena pengguna belum tentu sudah masuk, dan `is_active`
+menandai token yang masih berlaku. Peran yang ditampilkan pada halaman profil pengguna
+dibaca dari relasi `role_user` tersebut.
 
-#rancangan([Rancangan Tabel `report_requests`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`user_id`], [CHAR(36)], [Kunci asing ke `users.id`, yaitu pelapor.],
-  [`type`], [ENUM], [Jenis laporan: `pengaduan_bug`, `request_fitur`, atau `lainnya`.],
-  [`title`], [VARCHAR(150)], [Judul laporan.],
-  [`description`], [TEXT], [Uraian laporan.],
-  [`screenshot_path`], [VARCHAR(255) NULL], [Jalur berkas lokal, atau alamat
-    berawalan `external:` dari web manajemen.],
-  [`unit_pelapor`], [VARCHAR(100)], [Unit asal pelapor.],
-  [`unit_tujuan`], [VARCHAR(100)], [Unit yang dituju.],
-  [`status`], [ENUM], [Status: `open`, `in_progress`, `resolved`, atau `closed`;
-    bawaan `open`.],
-  ..waktu,
-)
+#erd-autentikasi-pengguna()
 
-Tabel `akun_khanza` menghubungkan pengguna Hasta Khanza dengan identitas dokter atau
-petugas pada SIMRS Khanza.
+==== ERD Fitur Kode Darurat pada Aplikasi Mobile
 
-#rancangan([Rancangan Tabel `akun_khanza`],
-  [`id`], [CHAR(36)], [Kunci utama berupa UUID.],
-  [`user_id`], [CHAR(36)], [Kunci asing ke `users.id`; satu pengguna hanya memiliki
-    satu pemetaan.],
-  [`id_user_khanza`], [VARCHAR(255)], [Kode dokter atau NIP petugas yang dienkripsi AES
-    lalu disimpan sebagai base64; bersifat unik.],
-  ..waktu,
-)
+Kode darurat yang dikirim dari aplikasi _mobile_ disimpan pada `panic_alerts` dengan
+kunci utama UUID dan kunci asing `user_id` ke `users.id`. Kolom `location`,
+`gps_coordinates`, `audio_path`, `code_type` (`RED` atau `BLUE`), `status` (`AKTIF`,
+`NONAKTIF`, `DITANGANI`, `SELESAI`, atau `DIBATALKAN`), dan `is_simulation` menyimpan
+data kejadian. Setiap pengiriman notifikasi dicatat pada `notification_logs` dengan
+`status` `SENT` atau `FAILED`. Selain itu, pengiriman kode darurat dituliskan ke kotak
+masuk setiap pengguna pada tabel `notifications`, yang juga dipakai notifikasi kustom.
+Relasi `notifications.source_id` ke `panic_alerts.id` bersifat logis karena nilai yang
+sama dapat mengacu ke `custom_notifications.id`; tabel tujuan ditentukan oleh
+`source_type`.
 
-==== Kolom Tabel SIMRS Khanza yang Digunakan
+#erd-kode-darurat-mobile()
 
-Tabel SIMRS Khanza tidak diubah strukturnya. Tabel-tabel berikut hanya memuat kolom yang
-dibaca atau ditulis oleh layanan API, sedangkan kolom lain tetap dikelola oleh aplikasi
-_desktop_ SIMRS Khanza. Kolom bertanda NOT NULL wajib diisi ketika Hasta Khanza menulis
-data, sehingga menjadi acuan validasi pada layanan API.
+==== ERD Fitur Notifikasi Kustom dan Kotak Masuk
 
-#rancangan([Kolom Tabel `reg_periksa` yang Digunakan],
-  pecah: true,
-  [`no_rawat`], [VARCHAR(17)], [Kunci utama, nomor rawat setiap kunjungan.],
-  [`no_reg`], [VARCHAR(8) NULL], [Nomor antrean registrasi.],
-  [`tgl_registrasi`], [DATE NULL], [Tanggal registrasi.],
-  [`jam_reg`], [TIME NULL], [Jam registrasi.],
-  [`kd_dokter`], [VARCHAR(20) NULL], [Kunci asing ke `dokter`; dokter penanggung
-    jawab.],
-  [`no_rkm_medis`], [VARCHAR(15) NULL], [Kunci asing ke `pasien`; nomor rekam medis.],
-  [`kd_poli`], [CHAR(5) NULL], [Kode poliklinik tujuan.],
-  [`stts`], [ENUM NULL], [Status pelayanan, misalnya `Belum`, `Sudah`, atau `Batal`.],
-  [`status_lanjut`], [ENUM NOT NULL], [Jenis pelayanan: `Ralan` atau `Ranap`.],
-  [`kd_pj`], [CHAR(3) NOT NULL], [Kunci asing ke `penjab`; cara bayar.],
-  [`umurdaftar`], [INT NULL], [Umur pasien saat registrasi.],
-  [`sttsumur`], [ENUM NULL], [Satuan umur: `Th`, `Bl`, atau `Hr`.],
-  [`status_bayar`], [ENUM NOT NULL], [Status pembayaran.],
-)
+Admin mengirim notifikasi melalui `custom_notifications`. Tabel ini mencatat
+`sender_id` (kunci asing ke `users.id`), `title`, `body`, `target_type` (`user` atau
+`group`), `target_value` (UUID pengguna atau nama peran), `status` (`pending`, `sent`,
+atau `failed`), `sent_count`, dan `error_message`. Untuk setiap penerima, salinan
+notifikasi disimpan pada `notifications` dengan `user_id` mengacu ke `users.id`,
+`source_type` (`code_red`, `code_blue`, atau `custom`), `source_id`, `data` berisi
+muatan JSON untuk aplikasi _mobile_, serta `status` baca (`unread` atau `read`).
+Pengiriman notifikasi kustom memakai token perangkat pada `device_tokens`. Garis
+putus-putus pada gambar menunjukkan relasi logis `notifications.source_id` ke tabel
+asalnya.
 
-#rancangan([Kolom Tabel Referensi Pasien, Tenaga Medis, dan Penjamin yang Digunakan],
-  pecah: true,
-  grup[`pasien`],
-  [`no_rkm_medis`], [VARCHAR(15)], [Kunci utama, nomor rekam medis.],
-  [`nm_pasien`], [VARCHAR(40) NULL], [Nama pasien.],
-  [`no_ktp`], [VARCHAR(20) NULL], [Nomor KTP.],
-  [`jk`], [ENUM('L','P') NULL], [Jenis kelamin.],
-  [`tgl_lahir`], [DATE NULL], [Tanggal lahir.],
-  [`alamat`], [VARCHAR(200) NULL], [Alamat pasien.],
-  [`no_tlp`], [VARCHAR(40) NULL], [Nomor telepon.],
-  grup[`dokter`],
-  [`kd_dokter`], [VARCHAR(20)], [Kunci utama, sekaligus kunci asing ke `pegawai.nik`.],
-  [`nm_dokter`], [VARCHAR(50) NULL], [Nama dokter.],
-  [`status`], [ENUM('0','1')], [Status aktif dokter.],
-  grup[`petugas`],
-  [`nip`], [VARCHAR(20)], [Kunci utama, sekaligus kunci asing ke `pegawai.nik`.],
-  [`nama`], [VARCHAR(50) NULL], [Nama petugas.],
-  [`kd_jbtn`], [CHAR(4) NULL], [Kode jabatan; dipakai untuk menentukan perawat.],
-  [`status`], [ENUM('0','1') NULL], [Status aktif petugas; `1` berarti aktif.],
-  grup[`pegawai`],
-  [`nik`], [VARCHAR(20)], [Nomor induk pegawai, bersifat unik; acuan kolom `nik`
-    pada triase.],
-  [`nama`], [VARCHAR(50)], [Nama pegawai.],
-  grup[`penjab`],
-  [`kd_pj`], [CHAR(3)], [Kunci utama, kode cara bayar.],
-  [`png_jawab`], [VARCHAR(30)], [Nama penanggung biaya, misalnya BPJS atau umum.],
-  [`nama_perusahaan`], [VARCHAR(60)], [Nama perusahaan penjamin.],
-)
+#erd-notifikasi-kustom()
 
-Tabel `pemeriksaan_ralan` dan `pemeriksaan_ranap` memiliki susunan kolom yang sama,
-kecuali kolom `lingkar_perut` yang hanya ada pada rawat jalan. Kunci utamanya merupakan
-gabungan nomor rawat, tanggal, dan jam pemeriksaan.
+==== ERD Fitur Blog
 
-#rancangan([Kolom Tabel `pemeriksaan_ralan` dan `pemeriksaan_ranap` yang Digunakan],
-  pecah: true,
-  [`no_rawat`], [VARCHAR(17)], [Bagian kunci utama; kunci asing ke `reg_periksa`.],
-  [`tgl_perawatan`], [DATE], [Bagian kunci utama; tanggal pemeriksaan.],
-  [`jam_rawat`], [TIME], [Bagian kunci utama; jam pemeriksaan.],
-  [`suhu_tubuh`], [VARCHAR(5) NULL], [Suhu tubuh.],
-  [`tensi`], [VARCHAR(8) NOT NULL], [Tekanan darah.],
-  [`nadi`, `respirasi`], [VARCHAR(3) NULL], [Denyut nadi dan laju napas.],
-  [`tinggi`, `berat`], [VARCHAR(5) NULL], [Tinggi dan berat badan.],
-  [`spo2`], [VARCHAR(3) NOT NULL], [Saturasi oksigen.],
-  [`gcs`], [VARCHAR(10) NULL], [Skor _Glasgow Coma Scale_.],
-  [`kesadaran`], [ENUM NOT NULL], [Tingkat kesadaran, misalnya `Compos Mentis`.],
-  [`keluhan`, `pemeriksaan`], [VARCHAR(2000) NULL], [Keluhan dan hasil pemeriksaan
-    fisik.],
-  [`alergi`], [VARCHAR(80) NULL], [Riwayat alergi.],
-  [`lingkar_perut`], [VARCHAR(5) NULL], [Lingkar perut; hanya rawat jalan.],
-  [`penilaian`, `rtl`, `instruksi`, `evaluasi`], [VARCHAR(2000) NOT NULL],
-    [Penilaian, rencana tindak lanjut, instruksi, dan evaluasi.],
-  [`nip`], [VARCHAR(20) NOT NULL], [Kunci asing ke `pegawai.nik`; pemeriksa.],
-)
+Artikel informasi kesehatan disimpan pada tabel `blogs` dengan kunci utama UUID. Kolom
+`slug` bersifat unik dan menjadi penanda URL artikel, `thumbnail` menyimpan alamat gambar
+sampul, `content` bertipe LONGTEXT menyimpan isi HTML, `status` bernilai `draft` atau
+`published`, dan `published_at` mencatat waktu artikel pertama kali diterbitkan. Tabel
+ini berdiri sendiri tanpa relasi ke tabel lain.
 
-Master tindakan rawat jalan dan rawat inap juga memiliki susunan yang hampir sama. Kolom
-tarif yang dibaca bergantung pada jenis formulir tindakan.
+#erd-blog()
 
-#rancangan([Kolom Tabel `jns_perawatan` dan `jns_perawatan_inap` yang Digunakan],
-  [`kd_jenis_prw`], [VARCHAR(15)], [Kunci utama, kode tindakan.],
-  [`nm_perawatan`], [VARCHAR(80) NULL], [Nama tindakan.],
-  [`material`, `bhp`, `kso`, `menejemen`], [DOUBLE], [Komponen biaya yang disalin ke
-    catatan tindakan.],
-  [`tarif_tindakandr`, `tarif_tindakanpr`], [DOUBLE NULL], [Jasa dokter dan jasa
-    petugas.],
-  [`total_byrdr`], [DOUBLE NULL], [Total tarif tindakan dokter.],
-  [`total_byrpr`], [DOUBLE NULL], [Total tarif tindakan petugas.],
-  [`total_byrdrpr`], [DOUBLE NOT NULL], [Total tarif tindakan dokter dan petugas.],
-  [`kd_pj`], [CHAR(3)], [Kunci asing ke `penjab`.],
-  [`status`], [ENUM('0','1')], [Status aktif tindakan.],
-  [`kd_poli`], [CHAR(5)], [Poliklinik; hanya `jns_perawatan`.],
-  [`kd_bangsal`, `kelas`], [CHAR(5), ENUM], [Bangsal dan kelas perawatan; hanya
-    `jns_perawatan_inap`.],
-)
+==== ERD Fitur Laporan dan Permintaan
 
-Catatan tindakan disimpan pada enam tabel, yaitu tiga jenis formulir untuk rawat jalan
-(`rawat_jl_dr`, `rawat_jl_pr`, `rawat_jl_drpr`) dan tiga untuk rawat inap
-(`rawat_inap_dr`, `rawat_inap_pr`, `rawat_inap_drpr`). Kolom identitas pelaksana menjadi
-bagian kunci utama gabungan.
+Pengaduan _bug_, permintaan fitur, dan laporan lain dicatat pada `report_requests`
+dengan kunci utama UUID dan kunci asing `user_id` ke `users.id`. Kolom `type` bernilai
+`pengaduan_bug`, `request_fitur`, atau `lainnya`; `screenshot_path` menyimpan jalur
+berkas lokal atau alamat berawalan `external:` dari web manajemen; `unit_pelapor` dan
+`unit_tujuan` menyimpan unit asal dan unit yang dituju; serta `status` bernilai `open`,
+`in_progress`, `resolved`, atau `closed`.
 
-#allow-table-break[
-  #figure(
-    caption: [Kolom Tabel Catatan Tindakan Rawat Jalan dan Rawat Inap],
-    gaya-tabel(table(
-      columns: (1.35fr, 1.25fr, 1fr, 1.8fr),
-      align: (left, left, left, left),
-      table.header([*Kolom*], [*Tipe Data*], [*Berlaku pada*], [*Keterangan*]),
-      [`no_rawat`], [VARCHAR(17)], [semua], [Bagian kunci utama; kunci asing ke
-        `reg_periksa`.],
-      [`kd_jenis_prw`], [VARCHAR(15)], [semua], [Bagian kunci utama; kunci asing ke
-        `jns_perawatan` atau `jns_perawatan_inap`.],
-      [`kd_dokter`], [VARCHAR(20)], [`_dr`, `_drpr`], [Bagian kunci utama; kunci asing ke
-        `dokter`.],
-      [`nip`], [VARCHAR(20)], [`_pr`, `_drpr`], [Bagian kunci utama; kunci asing ke
-        `petugas`.],
-      [`tgl_perawatan`, `jam_rawat`], [DATE, TIME], [semua], [Bagian kunci utama; waktu
-        tindakan.],
-      [`material`, `bhp`, `kso`, `menejemen`], [DOUBLE], [semua], [Komponen biaya
-        salinan dari master.],
-      [`tarif_tindakandr`], [DOUBLE], [`_dr`, `_drpr`], [Jasa dokter.],
-      [`tarif_tindakanpr`], [DOUBLE], [`_pr`, `_drpr`], [Jasa petugas.],
-      [`biaya_rawat`], [DOUBLE NULL], [semua], [Total biaya tindakan.],
-    )),
-  )
-]
+#erd-laporan-permintaan()
 
-Triase IGD tersimpan pada satu tabel induk, dua tabel jenis triase, dan lima tabel detail
-skala. Kolom `id_observation_*` dan `id_composition` pada tabel-tabel triase tidak
-digunakan oleh Hasta Khanza, sehingga tidak dicantumkan.
+==== ERD Fitur Manajemen Hak Akses dan Pemetaan Akun Khanza
 
-#rancangan([Kolom Tabel `data_triase_igd` yang Digunakan],
-  [`no_rawat`], [VARCHAR(17)], [Kunci utama; kunci asing ke `reg_periksa`.],
-  [`tgl_kunjungan`], [DATETIME], [Waktu kedatangan pasien.],
-  [`cara_masuk`], [ENUM], [`Jalan`, `Brankar`, `Kursi Roda`, atau `Digendong`.],
-  [`alat_transportasi`], [ENUM], [`-`, `AGD`, `Sendiri`, atau `Swasta`.],
-  [`alasan_kedatangan`], [ENUM], [Asal kedatangan, misalnya `Datang Sendiri` atau
-    `Rujukan`.],
-  [`keterangan_kedatangan`], [VARCHAR(100)], [Keterangan kedatangan.],
-  [`kode_kasus`], [VARCHAR(3)], [Kunci asing ke `master_triase_macam_kasus`.],
-  [`tekanan_darah`], [VARCHAR(8)], [Tekanan darah.],
-  [`nadi`, `pernapasan`, `saturasi_o2`], [VARCHAR(3)], [Nadi, laju napas, dan saturasi
-    oksigen.],
-  [`suhu`, `nyeri`], [VARCHAR(5)], [Suhu tubuh dan skala nyeri.],
-)
+Hak akses berbasis peran memakai tabel `users`, `roles`, dan `permissions` yang
+dihubungkan oleh tiga tabel pivot: `role_user` (peran milik pengguna), `permission_role`
+(izin milik peran), dan `permission_user` (izin langsung milik pengguna). Setiap pivot
+memakai kunci utama gabungan dari kedua kolomnya sehingga satu pasangan tidak dapat
+tercatat dua kali. Kolom `permissions.category` mengelompokkan izin per modul pada
+halaman pengelolaan peran. Pemetaan akun disimpan pada `akun_khanza` dengan kunci utama
+UUID dan kunci asing `user_id` ke `users.id`; satu pengguna hanya memiliki satu pemetaan
+yang dijaga validasi layanan API. Kolom `id_user_khanza` bersifat unik dan menyimpan
+pengenal Khanza terenkripsi AES dalam bentuk base64. Garis putus-putus pada gambar
+menunjukkan relasi logis lintas basis data: setelah didekripsi, nilai tersebut
+dicocokkan ke `dokter.kd_dokter` atau `petugas.nip` untuk menentukan peran pengguna.
+Hampir seluruh kunci asing tabel tambahan memakai aturan _cascade on delete_.
 
-#rancangan([Kolom Tabel Triase Primer, Sekunder, dan Detail Skala yang Digunakan],
-  pecah: true,
-  grup[`data_triase_igdprimer`],
-  [`no_rawat`], [VARCHAR(17)], [Kunci utama; kunci asing ke `data_triase_igd`.],
-  [`keluhan_utama`], [VARCHAR(400)], [Keluhan utama.],
-  [`kebutuhan_khusus`], [ENUM], [`-`, `UPPA`, `Airborne`, atau `Dekontaminan`.],
-  [`catatan`], [VARCHAR(100)], [Catatan triase.],
-  [`plan`], [ENUM], [`Ruang Resusitasi` atau `Ruang Kritis`.],
-  [`tanggaltriase`], [DATETIME], [Waktu triase.],
-  [`nik`], [VARCHAR(20)], [Kunci asing ke `pegawai.nik`; petugas triase.],
-  grup[`data_triase_igdsekunder`],
-  [`no_rawat`], [VARCHAR(17)], [Kunci utama; kunci asing ke `data_triase_igd`.],
-  [`anamnesa_singkat`], [VARCHAR(400)], [Anamnesis singkat.],
-  [`catatan`], [VARCHAR(100)], [Catatan triase.],
-  [`plan`], [ENUM], [`Zona Kuning` atau `Zona Hijau`.],
-  [`tanggaltriase`], [DATETIME], [Waktu triase.],
-  [`nik`], [VARCHAR(20)], [Kunci asing ke `pegawai.nik`; petugas triase.],
-  grup[`data_triase_igddetail_skala1` sampai `data_triase_igddetail_skala5`],
-  [`no_rawat`], [VARCHAR(17)], [Bagian kunci utama; kunci asing ke `reg_periksa`.],
-  [`kode_skala1` sampai `kode_skala5`], [VARCHAR(3)], [Bagian kunci utama; kunci asing
-    ke `master_triase_skala1` sampai `master_triase_skala5`.],
-)
+#erd-manajemen-hak-akses()
 
-Tabel `penilaian_awal_keperawatan_igd` memiliki lebih dari enam puluh kolom yang
-seluruhnya diisi melalui formulir kajian keperawatan. Kolom-kolom tersebut dikelompokkan
-sesuai bagian formulir sebagai berikut.
+==== ERD Fitur Tindakan Rawat Inap
 
-#rancangan([Kelompok Kolom Tabel `penilaian_awal_keperawatan_igd`],
-  pecah: true,
-  [`no_rawat`], [VARCHAR(17)], [Kunci utama; kunci asing ke `reg_periksa`. Satu
-    kunjungan hanya memiliki satu kajian.],
-  [`tanggal`], [DATETIME], [Waktu pengkajian.],
-  [`informasi`, `keluhan_utama`, `rpd`, `rpo`], [ENUM, TEXT], [Sumber informasi,
-    keluhan, riwayat penyakit dahulu, dan riwayat pengobatan.],
-  [`status_kehamilan`, `gravida`, `para`, `abortus`, `hpht`], [ENUM, VARCHAR(20)],
-    [Riwayat kehamilan.],
-  [`tekanan`, `pupil`, `neurosensorik`, `integumen`, `turgor`, `edema`, `mukosa`,
-    `perdarahan`, `intoksikasi`], [ENUM], [Pemeriksaan fisik per sistem tubuh.],
-  [`bab`, `xbab`, `kbab`, `wbab`, `bak`, `xbak`, `wbak`, `lbak`], [CHAR, VARCHAR],
-    [Pola eliminasi buang air besar dan kecil.],
-  [`psikologis`, `jiwa`, `perilaku`, `hubungan`, `tinggal_dengan`, `budaya`,
-    `pendidikan_pj`, `edukasi`], [ENUM, VARCHAR], [Kondisi psikologis, sosial,
-    budaya, dan kebutuhan edukasi beserta keterangannya.],
-  [`kemampuan`, `aktifitas`, `alat_bantu`], [ENUM, VARCHAR], [Status fungsional.],
-  [`nyeri`, `provokes`, `quality`, `lokasi`, `menyebar`, `skala_nyeri`, `durasi`,
-    `nyeri_hilang`, `pada_dokter`], [ENUM, VARCHAR], [Penilaian nyeri; skala bernilai
-    0 sampai 10.],
-  [`berjalan_a`, `berjalan_b`, `berjalan_c`, `hasil`, `lapor`], [ENUM], [Penilaian
-    risiko jatuh _Get Up and Go_ beserta hasilnya.],
-  [`rencana`], [TEXT NOT NULL], [Rencana keperawatan dalam bentuk teks.],
-  [`nip`], [VARCHAR(20) NOT NULL], [Kunci asing ke `petugas.nip`; perawat pengkaji.],
-)
+Tindakan rawat inap dicatat pada `rawat_inap_dr` (dokter), `rawat_inap_pr` (petugas),
+dan `rawat_inap_drpr` (dokter bersama petugas) dengan susunan yang sama seperti tindakan
+rawat jalan, kecuali kolom `stts_bayar` yang tidak terdapat pada tabel rawat inap. Master
+tindakan rawat inap adalah `jns_perawatan_inap` yang menambahkan kolom `kd_bangsal` dan
+`kelas` untuk membedakan bangsal serta kelas perawatan. Ketiga tabel tindakan mengacu ke
+`reg_periksa`, `jns_perawatan_inap`, `dokter`, dan `petugas`.
 
-#rancangan([Kolom Tabel Masalah dan Rencana Keperawatan IGD],
-  grup[`penilaian_awal_keperawatan_igd_masalah`],
-  [`no_rawat`], [VARCHAR(17)], [Bagian kunci utama; kunci asing ke tabel kajian.],
-  [`kode_masalah`], [VARCHAR(3)], [Bagian kunci utama; kunci asing ke
-    `master_masalah_keperawatan_igd`.],
-  grup[`penilaian_awal_keperawatan_ralan_rencana_igd`],
-  [`no_rawat`], [VARCHAR(17)], [Bagian kunci utama; kunci asing ke tabel kajian.],
-  [`kode_rencana`], [VARCHAR(3)], [Bagian kunci utama; kunci asing ke
-    `master_rencana_keperawatan_igd`.],
-)
-
-==== Relasi Antartabel
-
-Relasi antartabel tambahan Hasta Khanza ditunjukkan pada tabel berikut. Hampir seluruh
-kunci asing memakai aturan _cascade on delete_, sehingga data turunan ikut terhapus
-ketika pengguna atau alert induknya dihapus.
-
-#allow-table-break[
-  #figure(
-    caption: [Relasi Antartabel Tambahan Hasta Khanza],
-    gaya-tabel(table(
-      columns: (1.9fr, 1.6fr, 1fr, 2fr),
-      align: (left, left, center, left),
-      table.header([*Kolom Asal*], [*Mengacu ke*], [*Relasi*], [*Keterangan*]),
-      [`role_user.user_id`, `role_user.role_id`], [`users.id`, `roles.id`], [M : N],
-        [Peran yang dimiliki pengguna.],
-      [`permission_role.role_id`, `permission_role.permission_id`], [`roles.id`,
-        `permissions.id`], [M : N], [Izin yang dimiliki peran.],
-      [`permission_user.user_id`, `permission_user.permission_id`], [`users.id`,
-        `permissions.id`], [M : N], [Izin langsung milik pengguna.],
-      [`device_tokens.user_id`], [`users.id`], [1 : N], [Satu pengguna dapat memakai
-        beberapa perangkat.],
-      [`panic_alerts.user_id`], [`users.id`], [1 : N], [Pengguna pengirim kode
-        darurat.],
-      [`notification_logs.panic_alert_id`], [`panic_alerts.id`], [1 : N], [Riwayat
-        pengiriman notifikasi per alert.],
-      [`custom_notifications.sender_id`], [`users.id`], [1 : N], [Admin pengirim
-        notifikasi kustom.],
-      [`notifications.user_id`], [`users.id`], [1 : N], [Isi kotak masuk setiap
-        pengguna.],
-      [`notifications.source_id`], [`panic_alerts.id` atau `custom_notifications.id`],
-        [N : 1], [Relasi logis tanpa kunci asing; tabel tujuan ditentukan oleh
-        `source_type`.],
-      [`report_requests.user_id`], [`users.id`], [1 : N], [Pelapor laporan.],
-      [`akun_khanza.user_id`], [`users.id`], [1 : 1], [Keunikan dijaga validasi
-        layanan API.],
-      [`akun_khanza.id_user_khanza`], [`dokter.kd_dokter` atau `petugas.nip`], [1 : 1],
-        [Relasi logis lintas basis data setelah didekripsi; tanpa kunci asing.],
-    )),
-  )
-]
-
-Relasi antartabel SIMRS Khanza yang digunakan mengikuti kunci asing yang sudah ada pada
-basis data rumah sakit, sebagaimana ditunjukkan pada tabel berikut.
-
-#allow-table-break[
-  #figure(
-    caption: [Relasi Antartabel SIMRS Khanza yang Digunakan],
-    gaya-tabel(table(
-      columns: (1.9fr, 1.6fr, 1fr, 2fr),
-      align: (left, left, center, left),
-      table.header([*Kolom Asal*], [*Mengacu ke*], [*Relasi*], [*Keterangan*]),
-      [`reg_periksa.no_rkm_medis`], [`pasien.no_rkm_medis`], [N : 1], [Satu pasien
-        memiliki banyak kunjungan.],
-      [`reg_periksa.kd_dokter`], [`dokter.kd_dokter`], [N : 1], [Dokter penanggung
-        jawab kunjungan.],
-      [`reg_periksa.kd_pj`], [`penjab.kd_pj`], [N : 1], [Cara bayar kunjungan.],
-      [`dokter.kd_dokter`, `petugas.nip`], [`pegawai.nik`], [1 : 1], [Setiap dokter dan
-        petugas juga tercatat sebagai pegawai.],
-      [`pemeriksaan_ralan.no_rawat`, `pemeriksaan_ranap.no_rawat`],
-        [`reg_periksa.no_rawat`], [N : 1], [Banyak pemeriksaan dalam satu kunjungan.],
-      [`pemeriksaan_ralan.nip`, `pemeriksaan_ranap.nip`], [`pegawai.nik`], [N : 1],
-        [Pemeriksa.],
-      [`rawat_jl_*.no_rawat`, `rawat_inap_*.no_rawat`], [`reg_periksa.no_rawat`],
-        [N : 1], [Banyak tindakan dalam satu kunjungan.],
-      [`rawat_jl_*.kd_jenis_prw`], [`jns_perawatan.kd_jenis_prw`], [N : 1], [Master
-        tindakan rawat jalan.],
-      [`rawat_inap_*.kd_jenis_prw`], [`jns_perawatan_inap.kd_jenis_prw`], [N : 1],
-        [Master tindakan rawat inap.],
-      [`rawat_*_dr.kd_dokter`, `rawat_*_drpr.kd_dokter`], [`dokter.kd_dokter`],
-        [N : 1], [Dokter pelaksana tindakan.],
-      [`rawat_*_pr.nip`, `rawat_*_drpr.nip`], [`petugas.nip`], [N : 1], [Petugas
-        pelaksana tindakan.],
-      [`data_triase_igd.no_rawat`], [`reg_periksa.no_rawat`], [1 : 1], [Satu triase per
-        kunjungan.],
-      [`data_triase_igdprimer.no_rawat`, `data_triase_igdsekunder.no_rawat`],
-        [`data_triase_igd.no_rawat`], [1 : 1], [Ikut terhapus bersama baris induk.],
-      [`data_triase_igdprimer.nik`, `data_triase_igdsekunder.nik`], [`pegawai.nik`],
-        [N : 1], [Petugas triase.],
-      [`data_triase_igddetail_skalaN.no_rawat`], [`reg_periksa.no_rawat`], [N : 1],
-        [Tidak ikut terhapus bersama baris induk triase, sehingga dihapus lebih dahulu.],
-      [`penilaian_awal_keperawatan_igd.no_rawat`], [`reg_periksa.no_rawat`], [1 : 1],
-        [Satu kajian keperawatan per kunjungan.],
-      [`penilaian_awal_keperawatan_igd.nip`], [`petugas.nip`], [N : 1], [Perawat
-        pengkaji.],
-      [`penilaian_awal_keperawatan_igd_masalah.no_rawat`,
-        `penilaian_awal_keperawatan_ralan_rencana_igd.no_rawat`],
-        [`penilaian_awal_keperawatan_igd.no_rawat`], [N : 1], [Daftar masalah dan
-        rencana keperawatan per kajian.],
-    )),
-  )
-]
+#erd-tindakan-rawat-inap()
 
 === Perancangan Hak Akses
 

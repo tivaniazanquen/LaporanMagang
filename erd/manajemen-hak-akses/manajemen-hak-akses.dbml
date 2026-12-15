@@ -1,0 +1,129 @@
+// ERD Hasta Khanza - Manajemen Hak Akses dan Pemetaan Akun Khanza
+// Sumber  : hasta_khanza_simsvbaru.dbml (split per fitur) + migration Laravel
+// Tabel   : 9 tabel (7 tabel fitur + 2 tabel konteks)
+// Ref     : 7 relasi kunci asing
+// Pakai   : buka https://dbdiagram.io/d lalu tempel seluruh isi file ini.
+// Catatan : Relasi logis lintas basis data: akun_khanza.id_user_khanza didekripsi lalu dicocokkan ke dokter.kd_dokter atau petugas.nip (tanpa kunci asing).
+
+Table users {
+  id char(36) [pk, not null]
+  name varchar(255) [not null]
+  email varchar(255) [unique, not null]
+  email_verified_at timestamp
+  password varchar(255) [not null]
+  remember_token varchar(100)
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Akun seluruh pengguna aplikasi Hasta Khanza; PK UUID.'
+}
+
+Table roles {
+  id char(36) [pk, not null]
+  name varchar(255) [unique, not null]
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Master peran RBAC; name unik.'
+}
+
+Table permissions {
+  id char(36) [pk, not null]
+  name varchar(255) [unique, not null]
+  category varchar(255) [note: 'Kategori modul izin, mis. user, rbac, code-red, blog; diberi indeks.']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Master izin RBAC dengan pola aksi-sumber_daya.'
+}
+
+Table role_user {
+  role_id char(36) [pk, not null]
+  user_id char(36) [pk, not null]
+
+  Note: 'Penghubung banyak-ke-banyak roles-users; PK komposit.'
+}
+
+Table permission_role {
+  permission_id char(36) [pk, not null]
+  role_id char(36) [pk, not null]
+
+  Note: 'Penghubung banyak-ke-banyak permissions-roles; PK komposit.'
+}
+
+Table permission_user {
+  permission_id char(36) [pk, not null]
+  user_id char(36) [pk, not null]
+
+  Note: 'Izin langsung milik pengguna; PK komposit.'
+}
+
+Table akun_khanza {
+  id char(36) [pk, not null]
+  user_id char(36) [not null]
+  id_user_khanza varchar(255) [unique, not null, note: 'Khanza.user.id_user terenkripsi AES (base64).']
+  created_at timestamp
+  updated_at timestamp
+
+  Note: 'Pemetaan pengguna Hasta Khanza ke akun Khanza; satu pengguna satu pemetaan (dijaga validasi layanan API). Relasi logis: id_user_khanza didekripsi lalu dicocokkan ke dokter.kd_dokter atau petugas.nip.'
+}
+
+// ---------------- Tabel konteks inti SIMRS Khanza ----------------
+
+Table dokter {
+  kd_dokter varchar(20) [pk, not null]
+  nm_dokter varchar(50)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(20)
+  tgl_lahir date
+  gol_drh varchar [note: 'ENUM: A, B, O, AB, -']
+  agama varchar(12)
+  almt_tgl varchar(60)
+  no_telp varchar(13)
+  email varchar(70) [not null]
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  kd_sps char(5)
+  alumni varchar(60)
+  no_ijn_praktek varchar(120)
+  status varchar [not null, note: 'ENUM: 0, 1']
+
+  Note: 'Master dokter; PK kd_dokter (FK ke pegawai.nik).'
+}
+
+Table petugas {
+  nip varchar(20) [pk, not null]
+  nama varchar(50)
+  jk varchar [note: 'ENUM: L, P']
+  tmp_lahir varchar(20)
+  tgl_lahir date
+  gol_darah varchar [note: 'ENUM: A, B, O, AB, -']
+  agama varchar(12)
+  stts_nikah varchar [note: 'ENUM: BELUM MENIKAH, MENIKAH, JANDA, DUDHA, JOMBLO']
+  alamat varchar(60)
+  kd_jbtn char(4)
+  no_telp varchar(13)
+  email varchar(70) [not null]
+  status varchar [note: 'ENUM: 0, 1']
+
+  Note: 'Registry petugas klinis/non-medis; PK nip (FK ke pegawai.nik).'
+}
+
+// ---------------- Relasi ----------------
+
+Ref: role_user.role_id > roles.id
+Ref: role_user.user_id > users.id
+Ref: permission_role.permission_id > permissions.id
+Ref: permission_role.role_id > roles.id
+Ref: permission_user.permission_id > permissions.id
+Ref: permission_user.user_id > users.id
+Ref: akun_khanza.user_id > users.id
+
+TableGroup manajemen_hak_akses {
+  users
+  roles
+  permissions
+  role_user
+  permission_role
+  permission_user
+  akun_khanza
+}
