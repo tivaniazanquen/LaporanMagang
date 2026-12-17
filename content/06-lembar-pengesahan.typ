@@ -34,18 +34,39 @@
   [Disetujui oleh Pembimbing Magang:]
   v(0.8cm)
 
-  let tanda-tangan = (
-    (data.pembimbing-departemen, "Pembimbing Departemen"),
-    (data.pembimbing-lapangan, "Pembimbing Lapangan"),
+  // Tanda tangan pembimbing lapangan: tampil di bawah "(Pembimbing Lapangan)"
+  // pada kolom kanan. Pita putih kosong di bagian bawah gambar dipangkas
+  // (clip) agar hemat ruang vertikal.
+  let ttd-lapangan = box(
+    height: 0.99cm,
+    clip: true,
+    image("../assets/brand/ttd-pembimbing-lapangan.jpg", width: 1.76cm),
   )
 
-  for (i, (orang, jabatan)) in tanda-tangan.enumerate() {
+  let tanda-tangan = (
+    (data.pembimbing-departemen, "Pembimbing Departemen", none),
+    (data.pembimbing-lapangan, "Pembimbing Lapangan", ttd-lapangan),
+  )
+
+  for (i, (orang, jabatan, ttd)) in tanda-tangan.enumerate() {
     set text(size: 11pt)
     grid(
       columns: (0.7cm, 1fr, 3.3cm),
       align: (left, left, left),
-      [#(i + 1).], [#orang.nama \ NIP. #orang.nip], [(#jabatan)],
+      [#(i + 1).],
+      [#orang.nama \ NIP. #orang.nip],
+      if ttd == none {
+        [(#jabatan)]
+      } else {
+        // Jabatan di atas, tanda tangan di bawahnya (tengah teks jabatan).
+        stack(
+          dir: ttb,
+          spacing: 0.15cm,
+          [(#jabatan)],
+          pad(left: 0.22cm, ttd),
+        )
+      },
     )
-    v(1.4cm)
+    v(0.65cm)
   }
 }

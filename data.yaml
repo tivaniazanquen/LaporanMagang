@@ -36,12 +36,12 @@ mahasiswa2:
   semester: "7"
 
 pembimbing-departemen:
-  nama: "Nama Pembimbing Departemen dan Gelar"
-  nip: "XXXXXXXXXXXXXXX"
+  nama: "Moch. Nafkhan Alzamzami, S.T., M.T."
+  nip: "199911222024061001"
 
 pembimbing-lapangan:
   nama: "Eko Ari Irawan, S.Kom."
-  nip: "XXXXXXXXXXXXXXX"
+  nip: "20189607023"
 
 # Tempat pelaksanaan MAGANG
 instansi:
