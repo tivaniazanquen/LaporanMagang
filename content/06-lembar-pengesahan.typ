@@ -13,7 +13,7 @@
     #text(size: 12pt, weight: "bold")[#data.tipe]
     #v(0.5cm)
     #text(size: 12pt, weight: "bold")[#data.judul]
-    #v(0.9cm)
+    #v(0.7cm)
     Oleh:
     #v(0.3cm)
     #grid(
@@ -32,19 +32,25 @@
 
   v(0.9cm)
   [Disetujui oleh Pembimbing Magang:]
-  v(0.8cm)
+  v(0.5cm)
 
   // Tanda tangan pembimbing lapangan: tampil di bawah "(Pembimbing Lapangan)"
   // pada kolom kanan. Pita putih kosong di bagian bawah gambar dipangkas
   // (clip) agar hemat ruang vertikal.
   let ttd-lapangan = box(
-    height: 0.99cm,
+    height: 0.9cm,
     clip: true,
-    image("../assets/brand/ttd-pembimbing-lapangan.jpg", width: 1.76cm),
+    image("../assets/brand/ttd-pembimbing-lapangan.jpg", width: 2.46cm),
+  )
+
+  let ttd-penguji = box(
+    height: 0.9cm,
+    clip: true,
+    image("../assets/brand/ttd-penguji.jpg", width: 1.76cm),
   )
 
   let tanda-tangan = (
-    (data.pembimbing-departemen, "Pembimbing Departemen", none),
+    (data.pembimbing-departemen, "Pembimbing Departemen", ttd-penguji),
     (data.pembimbing-lapangan, "Pembimbing Lapangan", ttd-lapangan),
   )
 
@@ -67,6 +73,6 @@
         )
       },
     )
-    v(0.65cm)
+    v(0.55cm)
   }
 }
