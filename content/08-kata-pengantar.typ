@@ -24,8 +24,8 @@
   set par(first-line-indent: 0pt)
   enum(
     [Kedua orang tua penulis.],
-    [Bapak/Ibu #data.pembimbing-departemen.nama selaku dosen pembimbing departemen.],
-    [Bapak/Ibu #data.pembimbing-lapangan.nama selaku pembimbing lapangan selama
+    [Bapak #data.pembimbing-departemen.nama selaku dosen pembimbing departemen.],
+    [Bapak #data.pembimbing-lapangan.nama selaku pembimbing lapangan selama
       magang berlangsung.],
     [Teman-teman penulis yang senantiasa memberikan semangat selama pelaksanaan Magang.],
   )
@@ -39,12 +39,22 @@
     align: (center, center),
     [
       #data.mahasiswa1.nama \
-      #v(1.5cm)
+      #v(0.2cm)
+      #box(
+        height: 1.3cm,
+        image("../assets/brand/ttd-karla.jpg", height: 2cm),
+      )
+      #v(0.2cm)
       #data.mahasiswa1.nrp
     ],
     [
       #data.mahasiswa2.nama \
-      #v(1.5cm)
+      #v(0.2cm)
+      #box(
+        height: 1.3cm,
+        image("../assets/brand/ttd-jasmine.png", height: 2cm),
+      )
+      #v(0.2cm)
       #data.mahasiswa2.nrp
     ],
   )
